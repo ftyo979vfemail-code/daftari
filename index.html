@@ -200,7 +200,7 @@ section.tab{padding-top:24px;padding-bottom:40px}section.tab[hidden]{display:non
 </main>
 
 <style>
-footer{padding:18px max(5vw,16px) 40px;color:var(--mut);font-size:14px;text-align:center}
+footer{padding:18px max(5vw,16px) 110px;color:var(--mut);font-size:14px;text-align:center}
 .toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:20}
 .toast[hidden]{display:none}.toast button{background:transparent;color:var(--bg);border-color:transparent;font-weight:700}
 .alarm{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:30;padding:16px}.alarm[hidden]{display:none}
@@ -210,6 +210,39 @@ footer{padding:18px max(5vw,16px) 40px;color:var(--mut);font-size:14px;text-alig
 .abox .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
 </style>
+<style>
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;min-height:60px;border-radius:99px;padding:0 22px 0 18px;background:var(--tq);border-color:var(--tq);color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 12px 30px -10px #000a}
+.fab svg,.mic svg{width:24px;height:24px}
+.sheet{position:fixed;inset:0;z-index:35;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none!important}
+.sbox{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.shd{display:flex;justify-content:space-between;align-items:center}.shd h2{margin:0;font-size:22px}
+.mic{justify-self:center;width:96px;height:96px;border-radius:50%;background:var(--tq);border:0;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 0 #13a39b88}
+.mic svg{width:40px;height:40px}
+.mic.rec{background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #d6453d88}100%{box-shadow:0 0 0 22px #d6453d00}}
+.mst{text-align:center;color:var(--mut);min-height:1.6em}
+.trow{display:flex;gap:8px}.trow button{flex:none}
+.heard{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+.heard b{color:var(--tq2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.card .k{font-weight:700;display:flex;align-items:center;gap:6px}
+.card .warn{color:var(--red);font-size:14px}
+.card .r2 input{min-height:42px}
+.card .btns{display:flex;gap:8px;flex-wrap:wrap}
+.card.done{opacity:.55}.card.done .btns{display:none}
+</style>
+<button class="fab" id="aiFab" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>احچي وسجّل</button>
+<div class="sheet" id="aiSheet" hidden role="dialog" aria-labelledby="aiT">
+  <div class="sbox">
+    <div class="shd"><h2 id="aiT">احچي وأنا أسجّل</h2><button type="button" id="aiClose" class="x" aria-label="سكّر">×</button></div>
+    <p class="hint">مثلاً: «صرفت خمس تالاف غدا وعشرين ألف بانزين» أو «أخذت مية ألف من أبو علي» أو «ذكرني باجر الساعة خمسة العصر أدفع المولدة». ما يتسجل شي إلا بعد ما توافق.</p>
+    <button class="mic" id="aiMic" type="button" aria-label="سجّل صوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <div class="mst" id="aiSt">اضغط على المايك واحچي، وبعدين اضغط مرة ثانية</div>
+    <form class="trow" id="aiForm"><input id="aiText" placeholder="أو اكتب هنا..." aria-label="اكتب"><button class="pri" type="submit">افهمها</button></form>
+    <div id="aiOut"></div>
+  </div>
+</div>
 <footer><span id="sync">جاري التحميل...</span> · <span id="who"></span> <button type="button" id="logout" style="min-height:36px;font-size:14px">طلعة من الحساب</button></footer>
 <style>
 .login{position:fixed;inset:0;z-index:40;background:var(--band);color:#f6eee7;display:grid;place-items:center;padding:20px;overflow:auto}
@@ -497,6 +530,59 @@ $('notifBtn').onclick=()=>{armAudio();subscribePush(true)};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='open-tab'){S.tab=e.data.tab;renderTabs()}});
 
+/* ---- المساعد (ChatGPT) ---- */
+let AI=[],rec=null,chunks=[],recT=null,recStart=0;
+const micSt=t=>$('aiSt').textContent=t;
+$('aiFab').onclick=()=>{$('aiSheet').hidden=false;armAudio()};
+$('aiClose').onclick=()=>{stopRec(true);$('aiSheet').hidden=true};
+function ctxFD(fd){const d=new Date();fd.append('today',ymd(d));fd.append('now',hhmm2(d));fd.append('weekday',WD[d.getDay()]);return fd}
+async function askAI(fd){micSt('دا أفهم شنو گلت...');$('aiOut').innerHTML='';
+  try{const {data,error}=await SB.functions.invoke('daftari-ai',{body:fd});
+    if(error){let st=error.context?.status;throw st||0}
+    AI=(data.items||[]).map(x=>({...x,id:uidGen(),done:false}));
+    micSt(AI.length?'تأكد وسجّل اللي يصح':'');renderAI(data)}
+  catch(st){micSt(st===503?'ChatGPT بعده ما مربوط — مفتاح OpenAI ناقص':st===429?'وصلت الحد اليومي، جرب باجر':st===401?'سجّل دخول مرة ثانية':'ما گدرت أوصل لـ ChatGPT، تأكد من النت وحاول')}}
+const kindLbl={out:'صرفة',in:'فلوس أخذتها',task:'شغلة',note:'مذكرة'};
+function aiWhen(x){if(!x.day)return'اليوم';return dayLbl(x.day)+(x.time?' '+hm(new Date(x.day+'T'+x.time).getTime()):'')}
+function renderAI(data){const head=data?(data.text?'<div class="heard">سمعتك: <b>'+esc(data.text)+'</b>'+(data.reply?'<br>'+esc(data.reply):'')+'</div>':''):'';
+  const open=AI.filter(x=>!x.done).length;
+  $('aiOut').innerHTML=(data?head:($('aiOut').querySelector('.heard')?.outerHTML||''))+(open>1?'<button class="pri" type="button" id="aiAll" style="width:100%;margin:10px 0">سجّل الكل ('+open+')</button>':'')+
+   AI.map((x,i)=>{const money=x.kind==='out'||x.kind==='in';const c=cat(x.cat);
+    return '<div class="card'+(x.done?' done':'')+'"><div class="k"><span class="dot" style="background:'+(x.kind==='in'?'var(--tq2)':x.kind==='out'?c[2]:'var(--ink)')+'"></span>'+kindLbl[x.kind]+(x.kind==='out'?' · '+c[1]:'')+' · '+esc(aiWhen(x))+(x.done?' — تسجّلت':'')+'</div>'+
+     (money&&x.currency==='USD'?'<div class="warn">گلت المبلغ بالدولار ('+fmt(x.amount||0)+'$) — اكتبه بالدينار قبل ما تسجله</div>':'')+
+     '<div class="r2">'+(money?'<input data-ai-amt="'+i+'" inputmode="numeric" value="'+(x.currency==='USD'?'':fmt(x.amount||0))+'" aria-label="المبلغ" placeholder="المبلغ بالدينار">':'')+
+     (x.kind==='in'?'<input data-ai-who="'+i+'" value="'+esc(x.who)+'" placeholder="من منو" aria-label="من منو">':'')+'</div>'+
+     '<input data-ai-what="'+i+'" value="'+esc(x.what)+'" placeholder="'+(x.kind==='in'?'ملاحظة':'التفاصيل')+'" aria-label="التفاصيل">'+
+     '<div class="btns"><button class="pri" type="button" data-ai-ok="'+i+'">سجّله</button><button type="button" data-ai-no="'+i+'">لا، شيله</button></div></div>'}).join('')}
+function aiSave(i){const x=AI[i];if(!x||x.done)return false;const g=a=>$('aiOut').querySelector('['+a+'="'+i+'"]');
+  const what=(g('data-ai-what')?.value||'').trim();const day=/^\d{4}-\d\d-\d\d$/.test(x.day)?x.day:ymd(new Date());
+  const at=x.time&&/^\d\d:\d\d$/.test(x.time)?new Date(day+'T'+x.time).getTime():null;
+  if(x.kind==='out'||x.kind==='in'){const amt=parseAmt(g('data-ai-amt')?.value);if(!amt){g('data-ai-amt')?.focus();toast('اكتب المبلغ بالدينار',null);return false}
+    money().tx.push({id:uidGen(),type:x.kind,amt,what,who:x.kind==='in'?(g('data-ai-who')?.value||'').trim():'',cat:x.kind==='out'?(x.cat||'other'):'',t:stamp(day,x.time||'')});save('money')}
+  else if(x.kind==='task'){if(!what)return false;life().tasks.push({id:uidGen(),text:what,day,at,done:false,fired:!!(at&&at<Date.now())});save('life')}
+  else{if(!what)return false;life().notes.push({id:uidGen(),text:what,t:Date.now(),at:at&&at>Date.now()?at:null,fired:false});save('life')}
+  x.done=true;return true}
+$('aiOut').addEventListener('input',e=>{if(e.target.dataset.aiAmt!=null){const v=parseAmt(e.target.value);e.target.value=v?fmt(v):''}});
+$('aiOut').addEventListener('click',e=>{const b=e.target.closest('[data-ai-ok],[data-ai-no],#aiAll');if(!b)return;
+  if(b.id==='aiAll'){let n=0;AI.forEach((x,i)=>{if(!x.done&&aiSave(i))n++});toast('تسجّلت '+n,null)}
+  else if(b.dataset.aiOk!=null){if(aiSave(+b.dataset.aiOk))toast('تسجّلت',null)}
+  else{AI[+b.dataset.aiNo].done=true;AI.splice(+b.dataset.aiNo,1)}
+  render();renderAI(null)});
+$('aiForm').onsubmit=e=>{e.preventDefault();const t=$('aiText').value.trim();if(!t)return;const fd=ctxFD(new FormData());fd.append('text',t);$('aiText').value='';askAI(fd)};
+function stopRec(cancel){if(!rec)return;rec._cancel=!!cancel;clearInterval(recT);try{rec.stop()}catch(e){}}
+$('aiMic').onclick=async()=>{if(rec){stopRec(false);return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){micSt('هالمتصفح ما يدعم تسجيل الصوت، اكتب بالخانة');return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micSt('ما سمحت للمايك، فعّله من إعدادات المتصفح');return}
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(m=>MediaRecorder.isTypeSupported?.(m))||'';
+  rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());$('aiMic').classList.remove('rec');const cancel=rec._cancel;const type=rec.mimeType||mime||'audio/webm';rec=null;
+    if(cancel||!chunks.length){micSt('اضغط على المايك واحچي، وبعدين اضغط مرة ثانية');return}
+    const blob=new Blob(chunks,{type});const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+    const fd=ctxFD(new FormData());fd.append('audio',new File([blob],'voice.'+ext,{type}));askAI(fd)};
+  rec.start();recStart=Date.now();$('aiMic').classList.add('rec');micSt('دا أسمعك... 0 ثانية — اضغط حتى توگف');
+  recT=setInterval(()=>{const s=Math.round((Date.now()-recStart)/1000);micSt('دا أسمعك... '+s+' ثانية — اضغط حتى توگف');if(s>=60)stopRec(false)},500)};
+
 /* ---- الدخول ---- */
 let mode='in';
 $('lNew').onclick=()=>{mode=mode==='in'?'up':'in';$('lGo').textContent=mode==='in'?'دخول':'سوّي الحساب';$('lNew').textContent=mode==='in'?'ما عندي حساب — سوّي حساب جديد':'عندي حساب — رجّعني للدخول';$('lPass').autocomplete=mode==='in'?'current-password':'new-password';$('lErr').textContent=''};
@@ -506,10 +592,10 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';$(
   catch(err){const m=String(err.message||'');$('lErr').textContent=/Invalid login/i.test(m)?'الإيميل أو الرمز غلط':/already registered/i.test(m)?'هذا الإيميل عنده حساب، سجل دخول':/Password/i.test(m)?'الرمز لازم 6 حروف أو أكثر':'ما صار، تأكد من النت وحاول مرة ثانية'}
   finally{$('lGo').disabled=false}};
 $('logout').onclick=async()=>{await SB.auth.signOut()};
-function startUser(u){if(uid===u.id)return;uid=u.id;$('who').textContent=u.email||'';$('login').hidden=true;
+function startUser(u){if(uid===u.id)return;uid=u.id;$('aiFab').hidden=false;$('who').textContent=u.email||'';$('login').hidden=true;
   const c=lsGet(ckey());if(c){cache.life=c.life;cache.money=c.money;Object.entries(c.synced||{}).forEach(([k,a])=>synced[k]=new Map(a));render()}
   loadAll().then(()=>{check()});renderPushBtn();if(window.Notification&&Notification.permission==='granted')subscribePush(false)}
-function stopUser(){uid=null;delete cache.life;delete cache.money;Object.keys(synced).forEach(k=>synced[k]=new Map());$('login').hidden=false;render()}
+function stopUser(){uid=null;$('aiFab').hidden=true;delete cache.life;delete cache.money;Object.keys(synced).forEach(k=>synced[k]=new Map());$('login').hidden=false;render()}
 SB.auth.onAuthStateChange((ev,session)=>{if(session?.user)startUser(session.user);else stopUser()});
 
 /* ---- التشغيل ---- */
