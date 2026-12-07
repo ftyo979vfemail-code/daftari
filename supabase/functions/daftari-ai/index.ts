@@ -52,12 +52,13 @@ Entry kinds:
 
 Rules:
 - Amounts are Iraqi dinar unless they say دولار/دولارات/$ (then currency "USD", keep the number in dollars). Understand dialect numbers: "خمس تالاف"=5000, "عشرة آلاف"/"عشر تالاف"=10000, "ربع"=250, "نص"=500, "ألف ونص"=1500, "مية ألف"=100000, "ربع مليون"=250000, "مليون ونص"=1500000, "خمسة وعشرين"=25000 when clearly about dinar prices, "فد ألفين"=2000.
+- Iraqi words: "غدا"/"الغدا"/"تغديت" = LUNCH (food), never "tomorrow". Tomorrow is only "باجر"/"باچر". "عشا" = dinner, "ريوگ"/"فطور" = breakfast.
 - "day" is YYYY-MM-DD resolved from words like اليوم، البارحة، قبل يومين، باجر، عقب باجر، يوم الخميس. Default today.
 - "time" is 24h "HH:MM" or "". Iraqi time words: الصبح، الظهر، العصر (around 15-18)، المغرب، بالليل. "الساعة خمسة العصر" = 17:00; "الساعة 8 الصبح" = 08:00. For "بعد ساعة"/"بعد نص ساعة" compute from now.
 - For tasks/notes, "amount"=null, currency "IQD", who "", cat "".
 - One sentence can hold several entries; return each one.
 - If nothing can be recorded, return items [] and in "reply" ask briefly (Iraqi dialect) what they meant.
-- "reply": one short Iraqi-dialect line summarizing what you understood. Never invent amounts or people that were not said.`;
+- "reply": one short Iraqi-dialect line starting with "فهمت:" summarizing what you understood. Do not say it was saved — the user still has to approve. Never invent amounts or people that were not said.`;
 }
 
 async function openai(path: string, key: string, init: RequestInit) {
