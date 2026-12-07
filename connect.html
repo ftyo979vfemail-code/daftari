@@ -38,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #4fd1c8;outline-offse
     <input id="pw" type="password" placeholder="الرمز" autocomplete="current-password" required dir="ltr">
     <div class="err" id="lerr" role="alert"></div>
     <button class="pri" type="submit" id="lgo">دخول</button>
+    <button type="button" id="mode">ما عندي حساب — سوّي حساب جديد</button>
   </form>
 
   <section id="ask" class="card" hidden>
@@ -72,9 +73,14 @@ async function check(){
   const {data}=await SB.auth.getSession();show(data.session)}
 function show(s){if(!valid)return;$('login').hidden=!!s;$('ask').hidden=!s;if(s)$('who').textContent=s.user.email||''}
 SB.auth.onAuthStateChange((_e,s)=>show(s));
+let signup=false;
+$('mode').onclick=()=>{signup=!signup;$('lgo').textContent=signup?'سوّي الحساب':'دخول';$('mode').textContent=signup?'عندي حساب — رجّعني للدخول':'ما عندي حساب — سوّي حساب جديد';$('pw').placeholder=signup?'رمز جديد (6 حروف أو أكثر)':'الرمز';$('pw').autocomplete=signup?'new-password':'current-password';$('lerr').textContent=''};
 $('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';$('lgo').disabled=true;
-  const {error}=await SB.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
-  $('lgo').disabled=false;if(error)$('lerr').textContent=/Invalid login/i.test(error.message)?'الإيميل أو الرمز غلط':'ما صار، تأكد من النت'};
+  const cred={email:$('em').value.trim(),password:$('pw').value};
+  const {data,error}=signup?await SB.auth.signUp(cred):await SB.auth.signInWithPassword(cred);
+  $('lgo').disabled=false;
+  if(error){const m=error.message||'';$('lerr').textContent=/Invalid login/i.test(m)?'الإيميل أو الرمز غلط':/already registered/i.test(m)?'هذا الإيميل عنده حساب، اضغط «رجّعني للدخول»':/Password/i.test(m)?'الرمز لازم 6 حروف أو أكثر':'ما صار، تأكد من النت';return}
+  if(signup&&!data.session)$('lerr').textContent='انبعثلك رابط تأكيد على الإيميل، أكده وارجع'};
 $('yes').onclick=async()=>{$('aerr').textContent='';$('yes').disabled=true;
   try{const {data}=await SB.auth.getSession();if(!data.session){show(null);return}
     const r=await fetch(FN+'/approve',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify(P)});
