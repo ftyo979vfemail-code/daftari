@@ -1,0 +1,71 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Daftari",
+    "description": "Personal ledger of the user (Baghdad, Iraqi dinar): money spent and received, tasks, and notes with reminders.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "https://fcubvbixpqrehbecdqlq.supabase.co/functions/v1/daftari-api" }],
+  "paths": {
+    "/summary": {
+      "get": {
+        "operationId": "getSummary",
+        "summary": "Get today's date in Baghdad, the balance, this month's totals, recent entries with ids, open tasks and upcoming reminders.",
+        "responses": { "200": { "description": "Summary", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/entries": {
+      "post": {
+        "operationId": "addEntries",
+        "summary": "Save entries to the user's ledger. Only call after the user has confirmed the list.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["entries"],
+                "properties": {
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["kind"],
+                      "properties": {
+                        "kind": { "type": "string", "enum": ["out", "in", "task", "note"], "description": "out = money spent, in = money received, task = something to do, note = something to remember (optionally with a reminder time)" },
+                        "amount": { "type": "number", "description": "Amount in Iraqi dinar (only for out/in). 'خمس تالاف' = 5000, 'مية ألف' = 100000." },
+                        "currency": { "type": "string", "enum": ["IQD"], "description": "Always IQD. If the user said dollars, ask them for the dinar amount first." },
+                        "what": { "type": "string", "description": "For out: what it was for. For in: optional note. For task/note: the text." },
+                        "who": { "type": "string", "description": "For in: who gave the money (e.g. الراتب، أبو علي)." },
+                        "cat": { "type": "string", "enum": ["food", "fuel", "home", "phone", "health", "work", "other"], "description": "Category for out only: food=أكل وشرب، fuel=بانزين ونقل، home=بيت ومولدة وإيجار، phone=رصيد وانترنت، health=صحة ودوا، work=شغل وبضاعة، other=غيرها" },
+                        "day": { "type": "string", "description": "YYYY-MM-DD in Baghdad time. Leave empty for today." },
+                        "time": { "type": "string", "description": "HH:MM 24h Baghdad time. For task/note this sets a reminder that rings on the user's phone." }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Saved entries, rejected entries with reasons, and the new balance", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/delete": {
+      "post": {
+        "operationId": "deleteEntries",
+        "summary": "Delete entries by id (ids come from getSummary or addEntries). Only call after the user confirms.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["ids"], "properties": { "ids": { "type": "array", "items": { "type": "string" } } } } } }
+        },
+        "responses": { "200": { "description": "Deleted ids and new balance", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {},
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer" } }
+  },
+  "security": [{ "bearerAuth": [] }]
+}

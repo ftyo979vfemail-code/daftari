@@ -244,6 +244,34 @@ footer{padding:18px max(5vw,16px) 110px;color:var(--mut);font-size:14px;text-ali
   </div>
 </div>
 <footer><span id="sync">جاري التحميل...</span> · <span id="who"></span> <button type="button" id="logout" style="min-height:36px;font-size:14px">طلعة من الحساب</button></footer>
+<button class="fab" id="gptFab" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>ربط ChatGPT</button>
+<style>.steps{margin:0;padding-inline-start:1.3em;display:grid;gap:10px}.steps li{line-height:1.6}
+.copyrow{display:flex;gap:8px;margin-top:6px}.copyrow input{direction:ltr;font-size:14px;font-family:ui-monospace,monospace}.copyrow button{flex:none}
+.tokbox{background:var(--soft);border-radius:14px;padding:12px;display:grid;gap:6px}.tokbox .warn{color:var(--red);font-size:14px}</style>
+<div class="sheet" id="gptSheet" hidden role="dialog" aria-labelledby="gT">
+  <div class="sbox">
+    <div class="shd"><h2 id="gT">اربط دفتري بـ ChatGPT</h2><button type="button" id="gClose" class="x" aria-label="سكّر">×</button></div>
+    <p class="hint">بعد الربط تحچي ويا ChatGPT بتطبيقه عادي، وهو يطلعلك شنو فهم ويسألك «أسجلها؟»، ومن توافق يسجلها بدفترك. يحتاج اشتراك ChatGPT Plus حتى تگدر تسوي GPT خاص.</p>
+    <div class="tokbox">
+      <b>١. الرمز السري مال دفترك</b>
+      <span class="mut" id="gTokInfo"></span>
+      <button class="pri" type="button" id="gMake">سوّي رمز ربط</button>
+      <div id="gTokShow" hidden><div class="copyrow"><input id="gTok" readonly aria-label="الرمز"><button type="button" data-copy="gTok">انسخ</button></div>
+      <div class="warn">انسخه هسه، ما راح يطلع مرة ثانية. لا تنطيه لأحد، اللي عنده يگدر يسجل بدفترك.</div></div>
+    </div>
+    <ol class="steps">
+      <li>افتح <b>chatgpt.com/gpts/editor</b> (أو من ChatGPT: Explore GPTs ← Create)، وروح لتبويب <b>Configure</b>.</li>
+      <li><b>Name:</b> دفتري. وبـ <b>Instructions</b> الصق هاي التعليمات:
+        <div class="copyrow"><button type="button" class="pri" id="gInstr">انسخ التعليمات</button></div></li>
+      <li>انزل لتحت واضغط <b>Create new action</b>، بعدين <b>Import from URL</b> والصق هذا الرابط واضغط Import:
+        <div class="copyrow"><input id="gUrl" readonly><button type="button" data-copy="gUrl">انسخ</button></div></li>
+      <li>بنفس الصفحة بـ <b>Authentication</b> اختار <b>API Key</b>، ونوع المصادقة <b>Bearer</b>، والصق الرمز من الخطوة ١ واضغط Save.</li>
+      <li>بـ <b>Privacy policy</b> الصق: <div class="copyrow"><input id="gPriv" readonly><button type="button" data-copy="gPriv">انسخ</button></div></li>
+      <li>اضغط <b>Create</b> فوك واختار <b>Only me</b>. خلص! افتح GPT «دفتري» من القائمة وگله مثلاً: «صرفت خمس تالاف غدا».</li>
+    </ol>
+    <button type="button" id="gRevoke" style="color:var(--red)">افصل كل روابط ChatGPT</button>
+  </div>
+</div>
 <style>
 .login{position:fixed;inset:0;z-index:40;background:var(--band);color:#f6eee7;display:grid;place-items:center;padding:20px;overflow:auto}
 .login[hidden]{display:none}
@@ -583,6 +611,23 @@ $('aiMic').onclick=async()=>{if(rec){stopRec(false);return}
   rec.start();recStart=Date.now();$('aiMic').classList.add('rec');micSt('دا أسمعك... 0 ثانية — اضغط حتى توگف');
   recT=setInterval(()=>{const s=Math.round((Date.now()-recStart)/1000);micSt('دا أسمعك... '+s+' ثانية — اضغط حتى توگف');if(s>=60)stopRec(false)},500)};
 
+/* ---- ربط ChatGPT ---- */
+const BASE=location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
+$('gUrl').value=BASE+'gpt/openapi.json';$('gPriv').value=BASE+'privacy.html';
+const sha256hex=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'انسخ',null)}catch(e){toast('ما گدرت أنسخ، حدده وانسخه بيدك',null)}}
+async function gInfo(){const {data,error}=await SB.from('daftari_tokens').select('created_at,last_used');if(error){$('gTokInfo').textContent='';return}
+  $('gTokInfo').textContent=data.length?('عندك '+data.length+' ربط'+(data.some(x=>x.last_used)?'، وآخر مرة استعمله ChatGPT: '+whenLbl(Math.max(...data.map(x=>x.last_used?Date.parse(x.last_used):0))):'، بعد ما استعمله ChatGPT')):'بعد ما سويت رمز'}
+$('gptFab').onclick=()=>{$('gptSheet').hidden=false;gInfo()};
+$('gClose').onclick=()=>$('gptSheet').hidden=true;
+$('gMake').onclick=async()=>{const r=crypto.getRandomValues(new Uint8Array(24));const tok='dft_'+btoa(String.fromCharCode(...r)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const {error}=await SB.from('daftari_tokens').insert({token_hash:await sha256hex(tok),label:'ChatGPT'});
+  if(error){toast('ما گدرت أسوي الرمز، تأكد من النت',null);return}
+  $('gTok').value=tok;$('gTokShow').hidden=false;gInfo();copyText(tok,'سويته ونسخته — الصقه بـ ChatGPT')};
+$('gptSheet').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyText($(b.dataset.copy).value,'انسخ')});
+$('gInstr').onclick=async()=>{try{const t=await (await fetch(BASE+'gpt/instructions.txt',{cache:'no-store'})).text();copyText(t,'انسخت التعليمات — الصقها بخانة Instructions')}catch(e){toast('ما گدرت أجيب التعليمات',null)}};
+$('gRevoke').onclick=async()=>{const {error}=await SB.from('daftari_tokens').delete().eq('user_id',uid);toast(error?'ما صار، حاول مرة ثانية':'انفصلت كل الروابط — ChatGPT ما يگدر يسجل بعد',null);$('gTokShow').hidden=true;gInfo()};
+
 /* ---- الدخول ---- */
 let mode='in';
 $('lNew').onclick=()=>{mode=mode==='in'?'up':'in';$('lGo').textContent=mode==='in'?'دخول':'سوّي الحساب';$('lNew').textContent=mode==='in'?'ما عندي حساب — سوّي حساب جديد':'عندي حساب — رجّعني للدخول';$('lPass').autocomplete=mode==='in'?'current-password':'new-password';$('lErr').textContent=''};
@@ -592,10 +637,10 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';$(
   catch(err){const m=String(err.message||'');$('lErr').textContent=/Invalid login/i.test(m)?'الإيميل أو الرمز غلط':/already registered/i.test(m)?'هذا الإيميل عنده حساب، سجل دخول':/Password/i.test(m)?'الرمز لازم 6 حروف أو أكثر':'ما صار، تأكد من النت وحاول مرة ثانية'}
   finally{$('lGo').disabled=false}};
 $('logout').onclick=async()=>{await SB.auth.signOut()};
-function startUser(u){if(uid===u.id)return;uid=u.id;$('aiFab').hidden=false;$('who').textContent=u.email||'';$('login').hidden=true;
+function startUser(u){if(uid===u.id)return;uid=u.id;$('gptFab').hidden=false;$('who').textContent=u.email||'';$('login').hidden=true;
   const c=lsGet(ckey());if(c){cache.life=c.life;cache.money=c.money;Object.entries(c.synced||{}).forEach(([k,a])=>synced[k]=new Map(a));render()}
   loadAll().then(()=>{check()});renderPushBtn();if(window.Notification&&Notification.permission==='granted')subscribePush(false)}
-function stopUser(){uid=null;$('aiFab').hidden=true;delete cache.life;delete cache.money;Object.keys(synced).forEach(k=>synced[k]=new Map());$('login').hidden=false;render()}
+function stopUser(){uid=null;$('gptFab').hidden=true;$('gptSheet').hidden=true;delete cache.life;delete cache.money;Object.keys(synced).forEach(k=>synced[k]=new Map());$('login').hidden=false;render()}
 SB.auth.onAuthStateChange((ev,session)=>{if(session?.user)startUser(session.user);else stopUser()});
 
 /* ---- التشغيل ---- */
