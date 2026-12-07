@@ -251,21 +251,27 @@ footer{padding:18px max(5vw,16px) 110px;color:var(--mut);font-size:14px;text-ali
 <div class="sheet" id="gptSheet" hidden role="dialog" aria-labelledby="gT">
   <div class="sbox">
     <div class="shd"><h2 id="gT">اربط دفتري بـ ChatGPT</h2><button type="button" id="gClose" class="x" aria-label="سكّر">×</button></div>
-    <p class="hint">بعد الربط تحچي ويا ChatGPT بتطبيقه عادي، وهو يطلعلك شنو فهم ويسألك «أسجلها؟»، ومن توافق يسجلها بدفترك. يحتاج اشتراك ChatGPT مدفوع (Plus أو أعلى).</p>
+    <p class="hint">اربطه مرة وحدة، وبعدها تحچي ويا ChatGPT بتطبيقه عادي، وهو يسألك «أسجلها؟» ومن توافق يسجلها بدفترك.</p>
     <div class="tokbox">
-      <b>الرمز السري مال دفترك</b>
+      <b>رابط دفترك لـ ChatGPT</b>
+      <div class="copyrow"><input id="gBase" readonly value="https://fcubvbixpqrehbecdqlq.supabase.co/functions/v1/daftari-mcp" aria-label="رابط دفتري"><button type="button" data-copy="gBase">انسخ</button></div>
+      <a class="pri" href="https://chatgpt.com/plugins" target="_blank" rel="noopener" style="display:grid;place-items:center;min-height:48px;border-radius:12px;background:var(--tq);color:#fff;font-weight:700;text-decoration:none">افتح ChatGPT</a>
       <span class="mut" id="gTokInfo"></span>
-      <button class="pri" type="button" id="gMake">سوّي رمز ربط</button>
-      <div id="gTokShow" hidden><div class="copyrow"><input id="gTok" readonly aria-label="الرمز"><button type="button" data-copy="gTok">انسخ</button></div>
-      <div class="warn">انسخ الرابط هسه، ما راح يطلع مرة ثانية. لا تنطيه لأحد، اللي عنده يگدر يسجل بدفترك.</div></div>
     </div>
     <ol class="steps">
-      <li>بعد ما تسوي الرمز، ينطلعلك <b>رابط دفترك</b> هنا. انسخه:
-        <div class="copyrow"><input id="gMcp" readonly placeholder="سوّي رمز أول" aria-label="رابط دفترك"><button type="button" data-copy="gMcp">انسخ</button></div></li>
-      <li>افتح <b>chatgpt.com/plugins</b> من الكمبيوتر، اضغط <b>+</b> فوك، واختار <b>Add custom MCP server</b>.</li>
-      <li><b>Name:</b> دفتري. وبخانة <b>URL</b> الصق رابط دفترك. وبـ <b>Authentication</b> اختار <b>No authentication</b>، وأشّر على الموافقة واضغط <b>Create</b>.</li>
-      <li>بأي محادثة بـ ChatGPT (حتى من الموبايل) اكتب أو احچي: «صرفت خمس تالاف غدا». يطلعلك شنو فهم ويسألك «أسجلها؟»، ومن توافق يسجلها بدفترك.</li>
+      <li>انسخ الرابط فوك، واضغط <b>«افتح ChatGPT»</b> (من الكمبيوتر).</li>
+      <li>بـ ChatGPT اضغط <b>+</b> فوك، واختار <b>Add custom MCP server</b>.</li>
+      <li><b>Name:</b> دفتري — <b>URL:</b> الصق الرابط — <b>Authentication:</b> اختار <b>OAuth</b>. أشّر على الموافقة واضغط <b>Create</b>.</li>
+      <li>ChatGPT يفتحلك صفحة دفتري: ادخل بحسابك واضغط <b>«اسمح واربط»</b>. خلص، انربط!</li>
+      <li>بأي محادثة بـ ChatGPT (حتى من الموبايل) گول: «صرفت خمس تالاف غدا» — يسألك «أسجلها؟» ومن توافق يسجلها.</li>
     </ol>
+    <details class="mut"><summary>طريقة ثانية بالرمز السري (إذا OAuth ما اشتغل)</summary>
+      <div class="tokbox" style="margin-top:8px">
+        <button class="pri" type="button" id="gMake">سوّي رابط سري</button>
+        <div id="gTokShow" hidden><div class="copyrow"><input id="gMcp" readonly aria-label="الرابط السري"><input id="gTok" type="hidden"><button type="button" data-copy="gMcp">انسخ</button></div>
+        <div class="warn">الصق هذا الرابط بخانة URL واختار No authentication. لا تنطيه لأحد.</div></div>
+      </div>
+    </details>
     <button type="button" id="gRevoke" style="color:var(--red)">افصل كل روابط ChatGPT</button>
   </div>
 </div>

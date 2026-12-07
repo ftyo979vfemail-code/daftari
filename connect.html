@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2e1a12">
+<title>ربط دفتري</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@700&display=swap" rel="stylesheet">
+<style>
+/* صفحة موافقة: ChatGPT يطلب يرتبط بدفتري، المستخدم يدخل ويضغط اسمح */
+:root{--band:#2e1a12;--tq:#13a39b;--red:#d6453d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--band);color:#f6eee7;font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;display:grid;place-items:center;padding:20px}
+.box{width:100%;max-width:420px;display:grid;gap:14px}
+h1{font:700 52px/1 "Readex Pro",sans-serif;margin:0}
+p{margin:0;color:#e3d4c8}
+.card{background:#3a251c;border:1px solid #5a4236;border-radius:18px;padding:16px;display:grid;gap:10px}
+.card b{color:#fff}
+ul{margin:0;padding-inline-start:1.2em;color:#e3d4c8}
+input{width:100%;min-height:48px;border-radius:12px;border:1px solid #5a4236;background:#2a1a13;color:#fff;padding:8px 12px;font:inherit;font-size:16px}
+button{min-height:50px;border-radius:12px;border:1px solid #5a4236;background:transparent;color:#f6eee7;font:inherit;font-weight:700;cursor:pointer}
+button.pri{background:var(--tq);border-color:var(--tq);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #4fd1c8;outline-offset:2px}
+.err{color:#ff9a8f;min-height:1.4em}
+.mut{color:#cdb9aa;font-size:14px}
+</style>
+</head>
+<body>
+<main class="box">
+  <h1>دفتري</h1>
+  <div id="bad" hidden class="card"><b>هالرابط مو صحيح أو انتهى.</b><p>ارجع لـ ChatGPT واضغط Connect مرة ثانية.</p></div>
+
+  <form id="login" class="card" hidden autocomplete="on">
+    <b>سجّل دخول بحساب دفتري</b>
+    <p class="mut">نفس الإيميل والرمز اللي تدخل بيهم تطبيق دفتري.</p>
+    <input id="em" type="email" placeholder="الإيميل" autocomplete="username" required dir="ltr">
+    <input id="pw" type="password" placeholder="الرمز" autocomplete="current-password" required dir="ltr">
+    <div class="err" id="lerr" role="alert"></div>
+    <button class="pri" type="submit" id="lgo">دخول</button>
+  </form>
+
+  <section id="ask" class="card" hidden>
+    <b><span id="cname">ChatGPT</span> يريد يرتبط بدفترك</b>
+    <p class="mut">حسابك: <span id="who"></span></p>
+    <ul>
+      <li>يقرا رصيدك وصرفاتك وأشغالك ومذكراتك</li>
+      <li>يسجل صرفات وفلوس وأشغال ومذكرات بعد ما توافق إنت بالمحادثة</li>
+      <li>يمسح شي بس إذا طلبت منه</li>
+    </ul>
+    <p class="mut">تگدر تفصل الربط بأي وقت من تطبيق دفتري.</p>
+    <div class="err" id="aerr" role="alert"></div>
+    <button class="pri" type="button" id="yes">اسمح واربط</button>
+    <button type="button" id="no">لا، رجّعني</button>
+    <button type="button" id="other" class="mut" style="min-height:40px;border:0;font-weight:500">مو حسابي؟ ادخل بحساب ثاني</button>
+  </section>
+</main>
+<script src="supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const FN='https://fcubvbixpqrehbecdqlq.supabase.co/functions/v1/daftari-mcp';
+const SB=window.supabase.createClient('https://fcubvbixpqrehbecdqlq.supabase.co','sb_publishable_5m7pbMEKGLHMFdCmQqdOzQ_V28e3ruo');
+const q=new URLSearchParams(location.search);
+const P={client_id:q.get('client_id')||'',redirect_uri:q.get('redirect_uri')||'',state:q.get('state')||'',code_challenge:q.get('code_challenge')||'',code_challenge_method:q.get('code_challenge_method')||'S256'};
+let valid=false;
+async function check(){
+  if(!P.client_id||!P.redirect_uri||!P.code_challenge){$('bad').hidden=false;return}
+  try{const r=await fetch(FN+'/client?client_id='+encodeURIComponent(P.client_id)+'&redirect_uri='+encodeURIComponent(P.redirect_uri));const j=await r.json();
+    if(!j.ok)throw 0;valid=true;$('cname').textContent=/chatgpt|openai/i.test(j.redirect_host)?'ChatGPT':(j.client_name||j.redirect_host)}
+  catch(e){$('bad').hidden=false;return}
+  const {data}=await SB.auth.getSession();show(data.session)}
+function show(s){if(!valid)return;$('login').hidden=!!s;$('ask').hidden=!s;if(s)$('who').textContent=s.user.email||''}
+SB.auth.onAuthStateChange((_e,s)=>show(s));
+$('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';$('lgo').disabled=true;
+  const {error}=await SB.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  $('lgo').disabled=false;if(error)$('lerr').textContent=/Invalid login/i.test(error.message)?'الإيميل أو الرمز غلط':'ما صار، تأكد من النت'};
+$('yes').onclick=async()=>{$('aerr').textContent='';$('yes').disabled=true;
+  try{const {data}=await SB.auth.getSession();if(!data.session){show(null);return}
+    const r=await fetch(FN+'/approve',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify(P)});
+    const j=await r.json();if(!j.redirect||!/^https:\/\//.test(j.redirect))throw 0;
+    $('yes').textContent='انربط ✓ دا أرجعك لـ ChatGPT...';location.href=j.redirect}
+  catch(e){$('aerr').textContent='ما صار الربط، حاول مرة ثانية';$('yes').disabled=false}};
+$('no').onclick=()=>{if(!valid)return;const u=new URL(P.redirect_uri);u.searchParams.set('error','access_denied');if(P.state)u.searchParams.set('state',P.state);location.href=u.toString()};
+$('other').onclick=async()=>{await SB.auth.signOut();show(null)};
+check();
+}
+</script>
+</body>
+</html>
