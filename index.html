@@ -637,10 +637,10 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';$(
   catch(err){const m=String(err.message||'');$('lErr').textContent=/Invalid login/i.test(m)?'الإيميل أو الرمز غلط':/already registered/i.test(m)?'هذا الإيميل عنده حساب، سجل دخول':/Password/i.test(m)?'الرمز لازم 6 حروف أو أكثر':'ما صار، تأكد من النت وحاول مرة ثانية'}
   finally{$('lGo').disabled=false}};
 $('logout').onclick=async()=>{await SB.auth.signOut()};
-function startUser(u){if(uid===u.id)return;uid=u.id;$('gptFab').hidden=false;$('who').textContent=u.email||'';$('login').hidden=true;
+function startUser(u){if(uid===u.id)return;uid=u.id;$('aiFab').hidden=false;$('who').textContent=u.email||'';$('login').hidden=true;
   const c=lsGet(ckey());if(c){cache.life=c.life;cache.money=c.money;Object.entries(c.synced||{}).forEach(([k,a])=>synced[k]=new Map(a));render()}
   loadAll().then(()=>{check()});renderPushBtn();if(window.Notification&&Notification.permission==='granted')subscribePush(false)}
-function stopUser(){uid=null;$('gptFab').hidden=true;$('gptSheet').hidden=true;delete cache.life;delete cache.money;Object.keys(synced).forEach(k=>synced[k]=new Map());$('login').hidden=false;render()}
+function stopUser(){uid=null;$('aiFab').hidden=true;$('aiSheet').hidden=true;delete cache.life;delete cache.money;Object.keys(synced).forEach(k=>synced[k]=new Map());$('login').hidden=false;render()}
 SB.auth.onAuthStateChange((ev,session)=>{if(session?.user)startUser(session.user);else stopUser()});
 
 /* ---- التشغيل ---- */
