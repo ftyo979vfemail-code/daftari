@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتري اليومي</title>
+<meta name="theme-color" content="#2e1a12">
+<meta name="description" content="دفتري — مصروفي، أعمالي، ومذكراتي بمنبه">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:image" content="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: دفتر حساب شخصي، دافي وواضح، يُستعمل كل يوم
+   IDEA: دفتر الجيب اللي يكتب بيه الواحد صرفته ويشطب أشغاله
+   PICTURE: الرصيد الباقي كبير مع شريط يخلص كلما تصرف، وجنبه خانة الصرفة السريعة
+   COLOUR and TYPE: بني التمر غامق + فيروزي الكاشي العراقي + أحمر للتجاوز؛ Readex Pro للأرقام والعناوين، Plex Arabic للنص
+   LAYOUT: شريط علوي بني بيه الرصيد والإضافة، بعدها تبويبات: المصروف، أعمالي، مذكراتي، حساب الشهر */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#14100d);--ink:light-dark(#21150f,#f3ebe4);--card:light-dark(#fff,#1e1713);--line:light-dark(#eadfd4,#352a22);--mut:light-dark(#76665a,#b4a498);--band:light-dark(#2e1a12,#22140e);--tq:#13a39b;--tq2:light-dark(#0d7f79,#4fd1c8);--red:#d6453d;--soft:light-dark(#f3ece5,#261d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+input,textarea{width:100%;min-height:46px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px}
+.pri{background:var(--tq);border-color:var(--tq);color:#fff;font-weight:700}
+.chip{min-height:40px;border-radius:99px;font-size:15px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mut{color:var(--mut)}.nowrap{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#f6eee7}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
+.mnav{display:flex;align-items:center;gap:6px}.mnav button{background:transparent;color:#f6eee7;border-color:#5a4236;width:44px;padding:0;font-size:20px}
+.mnav span{min-width:9.5em;text-align:center;font-weight:700}
+.hg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:stretch}
+.bal .lbl{color:#cdb9aa}
+.big{font-size:clamp(48px,10vw,96px);line-height:1;font-weight:700;letter-spacing:-.5px;margin:6px 0 2px}
+.big.neg{color:#ff8a80}.brow b{color:#fff}
+.meter{height:22px;border-radius:99px;background:#4a3227;overflow:hidden;margin:18px 0 10px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#4fd1c8,var(--tq));border-radius:99px;transition:width .6s ease}
+.meter i.low{background:linear-gradient(90deg,#f0a35e,#e57d3b)}.meter i.neg{background:var(--red)}
+.brow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#e3d4c8}
+.link{background:transparent;border:1px dashed #7c5e4f;color:#f6eee7}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;font-weight:700}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 8px -3px #0004}
+.seg button[data-ty=out][aria-pressed=true]{color:var(--red)}.seg button[data-ty=in][aria-pressed=true]{color:var(--tq2)}
+.quick label,.fl{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:500}
+.r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pri.in{background:#0d7f79;border-color:#0d7f79}
+.inn{color:#4fd1c8}.outt{color:#ff9a8f}
+.quick{background:var(--card);color:var(--ink);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 18px 40px -20px #000a}
+.quick h2{margin:0;font-size:20px}
+.amt{display:flex;gap:8px}.amt input{font-family:"Readex Pro",sans-serif;font-size:22px;font-weight:700;text-align:left;direction:ltr}
+.amt button{flex:none;font-family:"Readex Pro"}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+@media(max-width:760px){.hg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero"><div class="wrap">
+  <div class="top">
+    <h1>دفتري</h1>
+    <div class="mnav"><button id="prev" aria-label="الشهر اللي فات">›</button><span id="mname" class="num"></span><button id="next" aria-label="الشهر الجاي">‹</button></div>
+  </div>
+  <div class="hg">
+    <div class="bal">
+      <div class="lbl" id="leftLbl">رصيدي — الفلوس اللي باقية عندي</div>
+      <div class="big num nowrap" id="left">0</div>
+      <div class="lbl">دينار عراقي</div>
+      <div class="meter" role="img" id="meterBox"><i id="bar" style="width:0%"></i></div>
+      <div class="brow"><span class="inn">دخلّي <b class="num nowrap" id="inSum">0</b></span><span class="outt">صرفت <b class="num nowrap" id="outSum">0</b></span></div>
+    </div>
+    <form class="quick" id="addTx" autocomplete="off">
+      <div class="seg" id="qSeg"><button type="button" data-ty="out" aria-pressed="true">صرفت</button><button type="button" data-ty="in" aria-pressed="false">أخذت فلوس</button></div>
+      <div class="amt"><input id="eAmt" inputmode="numeric" placeholder="المبلغ بالدينار" aria-label="المبلغ"><button type="button" id="k000" title="ضرب بألف">000+</button></div>
+      <input id="eWho" placeholder="من منو أخذتها؟ (الراتب، أبو علي، المحل...)" aria-label="من منو" hidden>
+      <input id="eWhat" placeholder="على شنو؟ (غدا، بانزين، رصيد...)" aria-label="التفاصيل">
+      <div class="cats" id="eCats"></div>
+      <label>اليوم<input id="eDay" type="date"></label>
+      <button class="pri" type="submit" id="eGo">اخصمها من الرصيد</button>
+    </form>
+  </div>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.tabs button{border:0;background:transparent;font-weight:500;white-space:nowrap;flex:none}
+.tabs button[aria-selected=true]{background:var(--soft);color:var(--tq2);font-weight:700}
+.badge[hidden]{display:none}.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--tq);color:#fff;font-size:13px;margin-inline-start:4px}
+section.tab{padding-top:24px;padding-bottom:40px}section.tab[hidden]{display:none}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.sh h2{margin:0;font-size:26px}
+.day{margin:22px 0 6px;display:flex;justify-content:space-between;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);padding-bottom:4px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.it .w{font-weight:500;overflow-wrap:anywhere}.it .s{font-size:13px;color:var(--mut)}
+.it .a{font-family:"Readex Pro";font-weight:700;white-space:nowrap}.it .a.in{color:var(--tq2)}
+.rowb{border:0;background:transparent;text-align:start;padding:0;min-height:44px;border-radius:8px;display:block;width:100%}.rowb:hover .w{text-decoration:underline}
+.x{border:0;background:transparent;color:var(--mut);width:44px;padding:0;font-size:20px}
+.empty{padding:36px 18px;text-align:center;color:var(--mut);background:var(--soft);border-radius:16px}
+.form2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.task{grid-template-columns:auto minmax(0,1fr) auto}
+.task input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--tq)}
+.task.done .w{text-decoration:line-through;color:var(--mut)}
+.rem{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--tq2);font-weight:500}.rem svg{width:14px;height:14px}
+.rem.over{color:var(--red)}
+@media(max-width:700px){.form2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.form2 #tText{grid-column:1/-1}.form2 button{grid-column:1/-1}}
+</style>
+<nav class="tabs" aria-label="الأقسام"><div class="wrap" role="tablist">
+  <button role="tab" data-t="exp">الحساب</button>
+  <button role="tab" data-t="tasks">أعمالي <span class="badge" id="tBadge" hidden></span></button>
+  <button role="tab" data-t="notes">مذكراتي <span class="badge" id="nBadge" hidden></span></button>
+  <button role="tab" data-t="month">خلاصة الشهر</button>
+</div></nav>
+
+<main class="wrap">
+<section class="tab band" id="t-exp">
+  <div class="sh"><h2 id="xTitle">حساب الشهر</h2><input id="eSearch" placeholder="دوّر بالاسم أو الشغلة..." style="max-width:280px" aria-label="بحث"></div>
+  <div class="filters" id="fFil"></div>
+  <p class="hint">اضغط على أي صرفة أو مبلغ حتى تعدّله.</p>
+  <div id="expList"></div>
+</section>
+
+<section class="tab band" id="t-tasks" hidden>
+  <div class="sh"><h2>أعمالي</h2><span class="mut" id="tSum"></span></div>
+  <form class="form2" id="addTask" autocomplete="off">
+    <input id="tText" placeholder="شنو الشغلة؟ (أروح للمحل، أدفع المولدة...)" aria-label="الشغلة">
+    <input id="tDay" type="date" aria-label="اليوم">
+    <input id="tTime" type="time" aria-label="الساعة (للتنبيه)" title="إذا حطيت ساعة يرن منبه">
+    <button class="pri" type="submit">ضيف</button>
+  </form>
+  <div class="filters" id="tFil"></div>
+  <div id="taskList"></div>
+</section>
+
+<style>
+.composer{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;margin-bottom:18px}
+.composer textarea{min-height:96px;resize:vertical}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nf{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.exact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;background:var(--soft);border-radius:14px;padding:12px}.exact[hidden]{display:none}
+.exact label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:500}
+.exact input[type=time]{font-family:"Readex Pro";font-size:22px;font-weight:700;text-align:center}
+.when{grid-column:1/-1;color:var(--tq2);font-weight:700}.when.bad{color:var(--red)}
+.setr{border:1px dashed var(--line);background:transparent;min-height:36px;font-size:14px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;color:var(--tq2)}.setr svg{width:14px;height:14px}
+.ebox{border-top-color:var(--tq2);text-align:start}.ebox h3{margin:0 0 4px;font-size:20px}
+</style>
+<section class="tab band" id="t-notes" hidden>
+  <div class="sh"><h2>مذكراتي</h2><button id="notifBtn" type="button">فعّل إشعارات الجهاز</button></div>
+  <form class="composer" id="addNote">
+    <textarea id="nText" placeholder="اكتب أي شي تريد تتذكره..." aria-label="المذكرة"></textarea>
+    <div class="cats" id="nWhen"></div>
+    <div class="exact" id="nExact" hidden>
+      <label>اليوم<input id="nDate" type="date"></label>
+      <label>الساعة بالضبط<input id="nTime" type="time"></label>
+      <span class="when" id="nPrev"></span>
+    </div>
+    <button class="pri" type="submit">احفظ المذكرة</button>
+    <p class="hint">فعّل «إشعارات الجهاز» مرة وحدة، وبعدها المنبه يوصلك إشعار حتى لو التطبيق مسكّر. وإذا التطبيق مفتوح يرن ويطلع على الشاشة.</p>
+  </form>
+  <div class="notes" id="noteList"></div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-family:"Readex Pro";font-size:clamp(20px,3vw,28px);white-space:nowrap}
+.stat span{font-size:14px;color:var(--mut)}
+.days{display:flex;align-items:flex-end;gap:3px;height:180px;border-bottom:1px solid var(--line);padding-top:10px}
+.days div{flex:1;background:var(--tq);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.days div.today{background:#e57d3b}
+.dl{display:flex;gap:3px;font-size:12px;color:var(--mut);margin-top:4px}.dl span{flex:1;text-align:center}
+.cr{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}
+.cr .tr{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}.cr .tr i{display:block;height:100%;border-radius:99px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.cols h3{font-size:19px;margin:0 0 10px}
+@media(max-width:760px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="tab band" id="t-month" hidden>
+  <div class="sh"><h2 id="mTitle">حساب الشهر</h2></div>
+  <div class="stats" id="stats"></div>
+  <div class="cols">
+    <div><h3>الصرف يوم بيوم</h3><div class="days" id="days"></div><div class="dl" id="dl"></div></div>
+    <div><h3>وين راحت الفلوس</h3><div id="catRows"></div><h3 style="margin-top:24px">منو انطاني</h3><div id="whoRows"></div></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{padding:18px max(5vw,16px) 40px;color:var(--mut);font-size:14px;text-align:center}
+.toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:20}
+.toast[hidden]{display:none}.toast button{background:transparent;color:var(--bg);border-color:transparent;font-weight:700}
+.alarm{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:30;padding:16px}.alarm[hidden]{display:none}
+.abox{background:var(--card);border-radius:22px;padding:26px;max-width:440px;width:100%;text-align:center;border-top:8px solid var(--tq)}
+.abox svg{width:56px;height:56px;color:var(--tq);animation:ring 1s ease-in-out infinite}
+.abox p{font-size:20px;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+.abox .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+</style>
+<footer><span id="sync">جاري التحميل...</span> · <span id="who"></span> <button type="button" id="logout" style="min-height:36px;font-size:14px">طلعة من الحساب</button></footer>
+<style>
+.login{position:fixed;inset:0;z-index:40;background:var(--band);color:#f6eee7;display:grid;place-items:center;padding:20px;overflow:auto}
+.login[hidden]{display:none}
+.lbox{width:100%;max-width:400px;display:grid;gap:12px}
+.lbox h1{font-size:64px;margin:0;line-height:1}.lbox p{margin:0 0 8px;color:#cdb9aa}
+.lbox input{background:#3a251c;border-color:#5a4236;color:#fff}
+.lbox .err{color:#ff9a8f;min-height:1.5em}
+.lbox .alt{background:transparent;color:#f6eee7;border-color:#5a4236}
+</style>
+<div class="login" id="login">
+  <form class="lbox" id="loginForm" autocomplete="on">
+    <h1>دفتري</h1>
+    <p>مصروفي، أعمالي، ومذكراتي بمنبه. سجّل دخول حتى تنحفظ أشغالك على السيرفر وتفتحها من أي جهاز.</p>
+    <input id="lEmail" type="email" placeholder="الإيميل" autocomplete="username" required dir="ltr">
+    <input id="lPass" type="password" placeholder="الرمز (6 حروف أو أكثر)" autocomplete="current-password" required minlength="6" dir="ltr">
+    <div class="err" id="lErr" role="alert"></div>
+    <button class="pri" type="submit" id="lGo">دخول</button>
+    <button class="alt" type="button" id="lNew">ما عندي حساب — سوّي حساب جديد</button>
+  </form>
+</div>
+<div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastUndo" type="button">رجّعها</button></div>
+<div class="alarm" id="alarm" hidden role="alertdialog" aria-labelledby="aTxt">
+  <div class="abox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    <div class="mut" id="aWhen"></div>
+    <p id="aTxt"></p>
+    <div class="btns"><button class="pri" id="aOk" type="button">تمام، تذكرت</button><button id="aSnz" type="button">أجّلها 10 دقايق</button></div>
+  </div>
+</div>
+
+<div class="alarm" id="edit" hidden role="dialog" aria-labelledby="eTitle">
+  <form class="abox ebox" id="editForm">
+    <h3 id="eTitle">وقت المنبه</h3>
+    <p class="mut" id="eTxt" style="font-size:16px"></p>
+    <div class="exact">
+      <label>اليوم<input id="xDate" type="date" required></label>
+      <label>الساعة بالضبط<input id="xTime" type="time" required></label>
+      <span class="when" id="xPrev"></span>
+    </div>
+    <div class="btns" style="margin-top:14px"><button class="pri" type="submit">ثبّت المنبه</button><button type="button" id="xOff">شيل المنبه</button><button type="button" id="xCancel">رجوع</button></div>
+  </form>
+</div>
+
+<div class="alarm" id="txEdit" hidden role="dialog" aria-labelledby="uTitle">
+  <form class="abox ebox" id="txForm" autocomplete="off" style="display:grid;gap:10px">
+    <h3 id="uTitle">عدّل</h3>
+    <div class="seg" id="uSeg"><button type="button" data-ty="out">صرفت</button><button type="button" data-ty="in">أخذت فلوس</button></div>
+    <div class="amt"><input id="uAmt" inputmode="numeric" aria-label="المبلغ"><button type="button" id="u000">000+</button></div>
+    <input id="uWho" placeholder="من منو؟" aria-label="من منو">
+    <input id="uWhat" placeholder="التفاصيل" aria-label="التفاصيل">
+    <div class="cats" id="uCats"></div>
+    <div class="r2"><label class="fl">اليوم<input id="uDay" type="date"></label><label class="fl">الساعة<input id="uTime" type="time"></label></div>
+    <div class="btns"><button class="pri" type="submit">احفظ التعديل</button><button type="button" id="uDel" style="color:var(--red)">امسحها</button><button type="button" id="uCancel">رجوع</button></div>
+  </form>
+</div>
+
+<script src="supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const MON=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const CATS=[['food','أكل وشرب','#e07a3f'],['fuel','بانزين ونقل','#3a7bd5'],['home','بيت ومولدة','#8e5bd0'],['phone','رصيد وانترنت','#13a39b'],['health','صحة ودوا','#d6453d'],['work','شغل','#7d8a2f'],['other','غيرها','#8a7a6c']];
+const cat=k=>CATS.find(c=>c[0]===k)||CATS[6];
+const bell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>';
+const parseAmt=s=>Number(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,''))||0;
+const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function hm(ms){const d=new Date(ms);let h=d.getHours();const ap=h<12?'الصبح':(h<17?'الظهر':'بالليل');h=h%12||12;return h+':'+pad(d.getMinutes())+' '+ap}
+function dayLbl(s){const t=new Date();const y=new Date(Date.now()-864e5);if(s===ymd(t))return'اليوم';if(s===ymd(y))return'البارحة';const d=new Date(s+'T12:00');return WD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]}
+function whenLbl(ms){const s=ymd(new Date(ms));const tm=ymd(new Date(Date.now()+864e5));return (s===tm?'باجر':dayLbl(s))+' '+hm(ms)}
+
+/* ---- التخزين ---- */
+const LS='daftari:';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+const cache={};
+const SB=window.supabase.createClient('https://fcubvbixpqrehbecdqlq.supabase.co','sb_publishable_5m7pbMEKGLHMFdCmQqdOzQ_V28e3ruo');
+let uid=null;
+function doc(key,def){if(!cache[key])cache[key]=def();return cache[key]}
+const life=()=>doc('life',()=>({notes:[],tasks:[]}));
+const S={month:mkey(new Date()),tab:lsGet('tab')||'exp',tf:'today',q:''};
+const money=()=>doc('money',()=>({tx:[]}));
+/* كل جدول ومن وين تجي صفوفه وشنو أعمدته */
+const TB={
+  tx:{t:'daftari_tx',get:()=>money().tx,cols:['id','type','amt','what','who','cat','t']},
+  tasks:{t:'daftari_tasks',get:()=>life().tasks,cols:['id','text','day','at','done','fired']},
+  notes:{t:'daftari_notes',get:()=>life().notes,cols:['id','text','t','at','fired']}};
+const synced={tx:new Map(),tasks:new Map(),notes:new Map()};
+const pick=(k,r)=>Object.fromEntries(TB[k].cols.map(c=>[c,r[c]??null]));
+const ckey=()=>'u:'+uid;
+function persistLocal(){if(uid)lsSet(ckey(),{life:cache.life,money:cache.money,synced:Object.fromEntries(Object.entries(synced).map(([k,m])=>[k,[...m]]))})}
+let syncing=false,again=false,dirty=false;
+function save(k){persistLocal();dirty=true;syncAll()}
+async function syncAll(){if(!uid)return;if(syncing){again=true;return}syncing=true;let ok=true;
+  for(const k of Object.keys(TB)){const rows=TB[k].get(),seen=new Set(),ups=[];
+    for(const r of rows){const p=pick(k,r),js=JSON.stringify(p);seen.add(r.id);if(synced[k].get(r.id)!==js)ups.push([p,js])}
+    const dels=[...synced[k].keys()].filter(id=>!seen.has(id));
+    try{if(ups.length){const {error}=await SB.from(TB[k].t).upsert(ups.map(u=>u[0]));if(error)throw error;ups.forEach(([p,js])=>synced[k].set(p.id,js))}
+      if(dels.length){const {error}=await SB.from(TB[k].t).delete().in('id',dels);if(error)throw error;dels.forEach(id=>synced[k].delete(id))}}catch(e){ok=false}}
+  syncing=false;persistLocal();if(again){again=false;return syncAll()}dirty=!ok;setSync(ok)}
+async function loadAll(){const res=await Promise.all(Object.keys(TB).map(k=>SB.from(TB[k].t).select(TB[k].cols.join(','))));
+  if(res.some(r=>r.error)){setSync(0);return}
+  const [tx,tasks,notes]=res.map(r=>r.data);tx.forEach(x=>x.amt=Number(x.amt));
+  cache.money={tx};cache.life={tasks,notes};
+  [['tx',tx],['tasks',tasks],['notes',notes]].forEach(([k,rows])=>{synced[k]=new Map(rows.map(r=>[r.id,JSON.stringify(pick(k,r))]))});
+  persistLocal();render();setSync(1)}
+function setSync(ok){$('sync').textContent=!navigator.onLine?'ماكو انترنت — محفوظ بالجهاز ويترفع من يرجع النت':(ok?'محفوظ على السيرفر':'ما انرفع للسيرفر هسه، راح أعيد المحاولة')}
+setInterval(()=>{if(dirty)syncAll()},20000);
+addEventListener('online',()=>dirty?syncAll():loadAll());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&!dirty&&!syncing)loadAll()});
+
+/* ---- الحساب ---- */
+const tot=(a,ty)=>a.reduce((s,x)=>s+(x.type===ty?x.amt:0),0);
+const monthTx=()=>money().tx.filter(x=>mkey(new Date(x.t))===S.month);
+/* ---- العرض ---- */
+function renderHero(){const a=money().tx,i=tot(a,'in'),o=tot(a,'out'),left=i-o;const [y,mo]=S.month.split('-');
+  $('mname').textContent=MON[mo-1]+' '+y;
+  $('left').textContent=fmt(Math.abs(left));$('left').classList.toggle('neg',left<0);
+  $('leftLbl').textContent=left<0?'صرفت أكثر من اللي دخلّك بـ':'رصيدي — الفلوس اللي باقية عندي';
+  $('inSum').textContent=fmt(i);$('outSum').textContent=fmt(o);
+  const p=i?Math.max(0,Math.min(100,left/i*100)):0;const bar=$('bar');bar.style.width=(left<0?100:p)+'%';
+  bar.className=left<0?'neg':(p<20?'low':'');$('meterBox').setAttribute('aria-label','باقي '+Math.round(p)+'% من اللي دخلّك')}
+function txRow(x){const c=cat(x.cat),isIn=x.type==='in';
+  const title=isIn?(x.who?'من '+x.who:'فلوس دخلت'):(x.what||c[1]);const sub=isIn?(x.what?x.what+' · ':'')+hm(x.t):c[1]+' · '+hm(x.t);
+  return '<div class="it"><span class="dot" style="background:'+(isIn?'var(--tq2)':c[2])+'"></span><button class="rowb" type="button" data-edit-tx="'+esc(x.id)+'"><div class="w">'+esc(title)+'</div><div class="s">'+esc(sub)+'</div></button><span class="a'+(isIn?' in':'')+'">'+(isIn?'+':'−')+fmt(x.amt)+'</span><button class="x" data-del-tx="'+esc(x.id)+'" aria-label="امسح">×</button></div>'}
+function renderExp(){const q=S.q.trim(),f=S.ff||'all';const [y,mo]=S.month.split('-');$('xTitle').textContent='حساب '+MON[mo-1];
+  $('fFil').innerHTML=[['all','الكل'],['out','الصرف'],['in','الفلوس اللي أخذتها']].map(x=>'<button class="chip" type="button" data-ff="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+'</button>').join('');
+  let ex=monthTx().sort((a,b)=>b.t-a.t);if(f!=='all')ex=ex.filter(x=>x.type===f);
+  if(q)ex=ex.filter(x=>(x.what+' '+x.who+' '+(x.type==='out'?cat(x.cat)[1]:'')).includes(q));
+  if(!ex.length){$('expList').innerHTML='<div class="empty">'+(q?'ماكو شي بهالاسم.':'ماكو شي مسجل بهالشهر. سجّل من فوك: «صرفت» للمصروف و«أخذت فلوس» للي يدخلّك.')+'</div>';return}
+  const g={};ex.forEach(x=>{const k=ymd(new Date(x.t));(g[k]=g[k]||[]).push(x)});
+  $('expList').innerHTML=Object.entries(g).map(([d,arr])=>{const o=tot(arr,'out'),i=tot(arr,'in');
+    return '<div class="day"><span>'+esc(dayLbl(d))+'</span><span class="num">'+(i?'<span style="color:var(--tq2)">+'+fmt(i)+'</span>  ':'')+(o?'−'+fmt(o):'')+'</span></div>'+arr.map(txRow).join('')}).join('')}
+function renderTasks(){const L=life(),today=ymd(new Date());const F=[['today','اليوم'],['next','الجاية'],['all','الكل'],['done','المنجزة']];
+  $('tFil').innerHTML=F.map(f=>'<button class="chip" type="button" data-tf="'+f[0]+'" aria-pressed="'+(S.tf===f[0])+'">'+f[1]+'</button>').join('');
+  let ts=[...L.tasks];const f=S.tf;
+  ts=ts.filter(t=>f==='done'?t.done:f==='today'?(!t.done&&t.day<=today)||(t.done&&t.day===today):f==='next'?!t.done&&t.day>today:true);
+  ts.sort((a,b)=>(a.done-b.done)||a.day.localeCompare(b.day)||((a.at||0)-(b.at||0)));
+  const open=L.tasks.filter(t=>!t.done&&t.day<=today).length;$('tBadge').hidden=!open;$('tBadge').textContent=open;
+  $('tSum').textContent=L.tasks.filter(t=>t.done&&t.day===today).length+' خلصت اليوم';
+  $('taskList').innerHTML=ts.length?ts.map(t=>{const late=!t.done&&t.day<today;
+    return '<div class="it task'+(t.done?' done':'')+'"><input type="checkbox" data-tg="'+esc(t.id)+'" '+(t.done?'checked':'')+' aria-label="خلصت"><div><div class="w">'+esc(t.text)+'</div><div class="s">'+esc(dayLbl(t.day))+(late?' · <span style="color:var(--red)">متأخرة</span>':'')+'</div>'+(t.done?'':'<button class="setr" type="button" data-edit-task="'+esc(t.id)+'" style="margin-top:4px">'+bell+(t.at?esc(whenLbl(t.at)):'حط منبه')+'</button>')+'</div><button class="x" data-del-task="'+esc(t.id)+'" aria-label="امسح">×</button></div>'}).join('')
+    :'<div class="empty">'+(f==='today'?'ماكو أشغال لليوم. اكتب شغلتك فوك، وإذا حطيت ساعة يرنلك منبه.':'ماكو شي هنا.')+'</div>'}
+function renderNotes(){const L=life(),now=Date.now();const ns=[...L.notes].sort((a,b)=>{const pa=a.at&&!a.fired,pb=b.at&&!b.fired;return (pb-pa)||(pa&&pb?a.at-b.at:b.t-a.t)});
+  const up=L.notes.filter(n=>n.at&&!n.fired).length;$('nBadge').hidden=!up;$('nBadge').textContent=up;
+  $('noteList').innerHTML=ns.length?ns.map(n=>'<div class="note"><p>'+esc(n.text)+'</p><div class="nf"><button class="setr" type="button" data-edit-note="'+esc(n.id)+'">'+bell+(n.at?(n.fired?'رنّ ':'')+esc(whenLbl(n.at)):'حط منبه')+'</button><span>'+esc(dayLbl(ymd(new Date(n.t))))+'</span><button class="x" data-del-note="'+esc(n.id)+'" aria-label="امسح">×</button></div></div>').join('')
+    :'<div class="empty" style="grid-column:1/-1">اكتب أي شي، واختار «نبهني» إذا تريده يرنلك.</div>'}
+function renderMonth(){const a=monthTx(),inn=tot(a,'in'),out=tot(a,'out');const [y,mo]=S.month.split('-').map(Number);const dim=new Date(y,mo,0).getDate();
+  const cur=mkey(new Date());const passed=S.month===cur?new Date().getDate():(S.month<cur?dim:0);const avg=passed?out/passed:0;
+  $('mTitle').textContent='خلاصة '+MON[mo-1];
+  const st=[['دخلّي هالشهر',fmt(inn),'var(--tq2)'],['صرفت هالشهر',fmt(out),''],['الفرق',(inn-out<0?'−':'')+fmt(Math.abs(inn-out)),inn-out<0?'var(--red)':'var(--tq2)'],['معدّل صرفك باليوم',fmt(avg),'']];
+  $('stats').innerHTML=st.map(s=>'<div class="stat"><span>'+s[0]+'</span><b'+(s[2]?' style="color:'+s[2]+'"':'')+'>'+s[1]+'</b><span>دينار</span></div>').join('');
+  const per=Array(dim).fill(0);a.forEach(x=>{if(x.type==='out')per[new Date(x.t).getDate()-1]+=x.amt});const mx=Math.max(...per,1);const td=S.month===cur?new Date().getDate():0;
+  $('days').innerHTML=per.map((v,i)=>'<div class="'+(i+1===td?'today':'')+'" style="height:'+(v/mx*100)+'%" title="'+(i+1)+': '+fmt(v)+' د.ع"></div>').join('');
+  $('dl').innerHTML=per.map((v,i)=>'<span>'+((i+1)%5===0||i===0?i+1:'')+'</span>').join('');
+  const bars=(obj,color,total)=>{const rows=Object.entries(obj).sort((p,q)=>q[1]-p[1]);const cm=rows[0]?.[1]||1;
+    return rows.map(([k,v])=>{const c=color(k);return '<div class="cr"><span><span class="dot" style="background:'+c[1]+'"></span> '+esc(c[0])+'</span><div class="tr"><i style="width:'+(v/cm*100)+'%;background:'+c[1]+'"></i></div><span class="num nowrap">'+fmt(v)+' <span class="mut">('+Math.round(v/total*100)+'%)</span></span></div>'}).join('')};
+  const bc={},bw={};a.forEach(x=>{if(x.type==='out')bc[x.cat]=(bc[x.cat]||0)+x.amt;else{const k=x.who||'بدون اسم';bw[k]=(bw[k]||0)+x.amt}});
+  $('catRows').innerHTML=out?bars(bc,k=>[cat(k)[1],cat(k)[2]],out):'<div class="empty">ماكو صرف بهالشهر.</div>';
+  $('whoRows').innerHTML=inn?bars(bw,k=>[k,'var(--tq2)'],inn):'<div class="empty">ما سجلت فلوس دخلتلك بهالشهر.</div>'}
+function renderTabs(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));document.querySelectorAll('section.tab').forEach(s=>s.hidden=s.id!=='t-'+S.tab)}
+function render(){renderHero();renderExp();renderTasks();renderNotes();renderMonth();renderTabs()}
+
+/* ---- الأحداث ---- */
+let eCat='food',qTy='out';
+const catChips=c0=>CATS.map(c=>'<button class="chip" type="button" data-cat="'+c[0]+'" aria-pressed="'+(c[0]===c0)+'"><span class="dot" style="background:'+c[2]+'"></span> '+c[1]+'</button>').join('');
+$('eCats').innerHTML=catChips(eCat);
+$('eCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;eCat=b.dataset.cat;$('eCats').querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+function setQTy(t){qTy=t;$('qSeg').querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===t));const i=t==='in';
+  $('eWho').hidden=!i;$('eCats').hidden=i;$('eWhat').placeholder=i?'ملاحظة (اختياري): راتب، دين رجع، شغل...':'على شنو؟ (غدا، بانزين، رصيد...)';
+  $('eGo').textContent=i?'ضيفها للرصيد':'اخصمها من الرصيد';$('eGo').classList.toggle('in',i)}
+$('qSeg').onclick=e=>{const b=e.target.closest('[data-ty]');if(b)setQTy(b.dataset.ty)};
+const amtFmt=e=>{const v=parseAmt(e.target.value);e.target.value=v?fmt(v):''};
+$('eAmt').oninput=amtFmt;$('uAmt').oninput=amtFmt;
+const x1000=id=>()=>{const v=parseAmt($(id).value);if(v)$(id).value=fmt(v*1000);$(id).focus()};
+$('k000').onclick=x1000('eAmt');$('u000').onclick=x1000('uAmt');
+$('eDay').value=ymd(new Date());
+function stamp(day,time){const n=new Date();if(!time)time=day===ymd(n)?hhmm2(n):'12:00';return new Date(day+'T'+time).getTime()}
+const hhmm2=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+$('addTx').onsubmit=e=>{e.preventDefault();const amt=parseAmt($('eAmt').value);if(!amt){$('eAmt').focus();return}
+  const day=$('eDay').value||ymd(new Date()),t=stamp(day),who=$('eWho').value.trim();
+  money().tx.push({id:uidGen(),type:qTy,amt,what:$('eWhat').value.trim(),cat:qTy==='out'?eCat:'',who:qTy==='in'?who:'',t});save('money');
+  if(mkey(new Date(t))!==S.month)S.month=mkey(new Date(t));
+  $('eAmt').value='';$('eWhat').value='';$('eWho').value='';render();toast(qTy==='in'?'انضافت '+fmt(amt)+' دينار'+(who?' من '+who:''):'انخصمت '+fmt(amt)+' دينار',null)};
+/* تعديل الحركة */
+let ux=null,uTy='out',uCat='food';
+function setUTy(t){uTy=t;$('uSeg').querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ty===t));$('uWho').hidden=t!=='in';$('uCats').hidden=t==='in';
+  $('uWhat').placeholder=t==='in'?'ملاحظة':'على شنو؟'}
+$('uSeg').onclick=e=>{const b=e.target.closest('[data-ty]');if(b)setUTy(b.dataset.ty)};
+$('uCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;uCat=b.dataset.cat;$('uCats').querySelectorAll('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+function openTx(id){ux=money().tx.find(x=>x.id===id);if(!ux)return;uCat=ux.cat||'food';$('uCats').innerHTML=catChips(uCat);setUTy(ux.type);
+  $('uTitle').textContent=ux.type==='in'?'عدّل الفلوس اللي أخذتها':'عدّل الصرفة';
+  $('uAmt').value=fmt(ux.amt);$('uWho').value=ux.who||'';$('uWhat').value=ux.what||'';const d=new Date(ux.t);$('uDay').value=ymd(d);$('uTime').value=hhmm2(d);
+  $('txEdit').hidden=false;$('uAmt').focus()}
+$('txForm').onsubmit=e=>{e.preventDefault();const amt=parseAmt($('uAmt').value);if(!amt){$('uAmt').focus();return}
+  Object.assign(ux,{type:uTy,amt,who:uTy==='in'?$('uWho').value.trim():'',what:$('uWhat').value.trim(),cat:uTy==='out'?uCat:'',t:stamp($('uDay').value||ymd(new Date()),$('uTime').value||'12:00')});
+  save('money');$('txEdit').hidden=true;render();toast('انحفظ التعديل',null)};
+$('uDel').onclick=()=>{$('txEdit').hidden=true;del('money','tx',ux.id,uTy==='in'?'الفلوس':'الصرفة')};
+$('uCancel').onclick=()=>$('txEdit').hidden=true;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit-tx],[data-ff]');if(!b)return;if(b.dataset.editTx)openTx(b.dataset.editTx);else{S.ff=b.dataset.ff;renderExp()}});
+function setMonth(k){S.month=k;render()}
+function shift(n){const [y,m]=S.month.split('-').map(Number);setMonth(mkey(new Date(y,m-1+n,1)))}
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+document.querySelector('[role=tablist]').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tab=b.dataset.t;lsSet('tab',S.tab);renderTabs()};
+$('eSearch').oninput=e=>{S.q=e.target.value;renderExp()};
+let undo=null,tt;
+function toast(msg,fn){$('toastMsg').textContent=msg;undo=fn;$('toastUndo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
+$('toastUndo').onclick=()=>{if(undo)undo();$('toast').hidden=true};
+function del(key,arr,id,label){const o=key==='life'?life():money();const i=o[arr].findIndex(x=>x.id===id);if(i<0)return;const [it]=o[arr].splice(i,1);save(key);render();
+  toast('انمسحت '+label,()=>{o[arr].splice(i,0,it);save(key);render()})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-del-tx],[data-del-task],[data-del-note],[data-tf]');if(!t)return;
+  if(t.dataset.delTx){const x=money().tx.find(y=>y.id===t.dataset.delTx);del('money','tx',t.dataset.delTx,x&&x.type==='in'?'الفلوس':'الصرفة')}
+  else if(t.dataset.delTask)del('life','tasks',t.dataset.delTask,'الشغلة');
+  else if(t.dataset.delNote)del('life','notes',t.dataset.delNote,'المذكرة');
+  else if(t.dataset.tf){S.tf=t.dataset.tf;renderTasks()}});
+document.addEventListener('change',e=>{const id=e.target.dataset?.tg;if(!id)return;const t=life().tasks.find(x=>x.id===id);if(!t)return;t.done=e.target.checked;save('life');renderTasks()});
+$('tDay').value=ymd(new Date());
+$('addTask').onsubmit=e=>{e.preventDefault();const text=$('tText').value.trim();if(!text){$('tText').focus();return}
+  const day=$('tDay').value||ymd(new Date()),tm=$('tTime').value;const at=tm?new Date(day+'T'+tm).getTime():null;
+  life().tasks.push({id:uidGen(),text,day,at,done:false,fired:!!(at&&at<Date.now())});save('life');$('tText').value='';$('tTime').value='';
+  if(day>ymd(new Date())&&S.tf==='today')S.tf='next';render();if(at&&at>Date.now())toast('راح أنبهك '+whenLbl(at),null)};
+const WHEN=[['none','بدون منبه'],['custom','حدد الساعة بالضبط'],['1h','بعد ساعة'],['night','الليلة 9'],['morn','باجر 8 الصبح']];let nWhen='none';
+const hhmm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const atOf=(dEl,tEl)=>dEl.value&&tEl.value?new Date(dEl.value+'T'+tEl.value).getTime():null;
+function left(ms){let m=Math.round((ms-Date.now())/6e4);if(m<0)return null;if(m<1)return'أقل من دقيقة';const d=Math.floor(m/1440),h=Math.floor(m%1440/60);m=m%60;
+  return [d?d+' يوم':'',h?h+' ساعة':'',m?m+' دقيقة':''].filter(Boolean).join(' و ')}
+function preview(el,at){if(!at){el.textContent='اختار اليوم والساعة';el.classList.add('bad');return}const l=left(at);
+  el.textContent=l?'راح يرن '+whenLbl(at)+' — بعد '+l:'هذا الوقت فات، اختار وقت جاي';el.classList.toggle('bad',!l)}
+function fillExact(ms){const d=new Date(ms);$('nDate').value=ymd(d);$('nTime').value=hhmm(d)}
+['nDate','nTime'].forEach(i=>$(i).addEventListener('input',()=>{if(nWhen!=='custom'){nWhen='custom';$('nWhen').querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w==='custom'))}preview($('nPrev'),atOf($('nDate'),$('nTime')))}));
+$('nWhen').innerHTML=WHEN.map(w=>'<button class="chip" type="button" data-w="'+w[0]+'" aria-pressed="'+(w[0]===nWhen)+'">'+(w[0]!=='none'?bell.replace('<svg','<svg width="14" height="14"')+' ':'')+w[1]+'</button>').join('');
+$('nWhen').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;nWhen=b.dataset.w;$('nWhen').querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('nExact').hidden=nWhen==='none';armAudio();
+  const p=presetAt(nWhen);if(p)fillExact(p);else if(nWhen==='custom'){if(!$('nDate').value)$('nDate').value=ymd(new Date());$('nTime').focus()}
+  if(nWhen!=='none')preview($('nPrev'),atOf($('nDate'),$('nTime')))};
+function presetAt(w){const d=new Date();if(w==='1h')return Date.now()+36e5;if(w==='night'){d.setHours(21,0,0,0);if(d<new Date())d.setDate(d.getDate()+1);return d.getTime()}
+  if(w==='morn'){d.setDate(d.getDate()+1);d.setHours(8,0,0,0);return d.getTime()}return null}
+const whenAt=()=>nWhen==='none'?null:atOf($('nDate'),$('nTime'));
+$('addNote').onsubmit=e=>{e.preventDefault();const text=$('nText').value.trim();if(!text){$('nText').focus();return}const at=whenAt();
+  if(nWhen!=='none'&&(!at||at<=Date.now())){preview($('nPrev'),at);$('nTime').focus();return}
+  life().notes.push({id:uidGen(),text,t:Date.now(),at,fired:false});save('life');$('nText').value='';nWhen='none';$('nExact').hidden=true;$('nWhen').querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.w==='none'));renderNotes();toast(at?'انحفظت، وراح أنبهك '+whenLbl(at):'انحفظت المذكرة',null)};
+
+/* ---- المنبه ---- */
+let ac=null,beepT=null,cur=null;
+function armAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+document.addEventListener('pointerdown',armAudio);
+function beep(){if(!ac)return;try{[0,.25,.5].forEach(o=>{const t=ac.currentTime+o,g=ac.createGain(),s=ac.createOscillator();s.type='sine';s.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);s.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+.22)})}catch(e){}}
+function showAlarm(x){cur=x;$('aTxt').textContent=x.text;$('aWhen').textContent=(Date.now()-x.at>3e5?'كان المفروض ':'هسه — ')+whenLbl(x.at);$('alarm').hidden=false;
+  beep();clearInterval(beepT);beepT=setInterval(beep,1500);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}
+  try{if(window.Notification&&Notification.permission==='granted')new Notification('دفتري — تذكير',{body:x.text})}catch(e){}$('aOk').focus()}
+function closeAlarm(){$('alarm').hidden=true;clearInterval(beepT);cur=null;save('life');render();setTimeout(check,400)}
+$('aOk').onclick=()=>{if(cur)cur.fired=true;closeAlarm()};
+$('aSnz').onclick=()=>{if(cur){cur.at=Date.now()+6e5;cur.fired=false}closeAlarm()};
+function check(){if(!uid||!$('alarm').hidden)return;const L=life(),now=Date.now();
+  const due=[...L.notes,...L.tasks.filter(t=>!t.done)].filter(x=>x.at&&!x.fired&&x.at<=now).sort((a,b)=>a.at-b.at);if(due.length)showAlarm(due[0])}
+setInterval(check,1000);
+/* تعديل وقت المنبه */
+let ed=null;
+function openEdit(x){ed=x;$('eTxt').textContent=x.text;const d=new Date(x.at&&x.at>Date.now()?x.at:Date.now()+36e5);
+  $('xDate').value=x.day&&!x.at?x.day:ymd(d);$('xTime').value=hhmm(d);$('xOff').hidden=!x.at;$('edit').hidden=false;preview($('xPrev'),atOf($('xDate'),$('xTime')));armAudio();$('xTime').focus()}
+['xDate','xTime'].forEach(i=>$(i).addEventListener('input',()=>preview($('xPrev'),atOf($('xDate'),$('xTime')))));
+$('editForm').onsubmit=e=>{e.preventDefault();const at=atOf($('xDate'),$('xTime'));if(!at||at<=Date.now()){preview($('xPrev'),at);return}
+  ed.at=at;ed.fired=false;if(ed.day)ed.day=$('xDate').value;save('life');$('edit').hidden=true;render();toast('راح أنبهك '+whenLbl(at),null)};
+$('xOff').onclick=()=>{ed.at=null;ed.fired=false;save('life');$('edit').hidden=true;render()};
+$('xCancel').onclick=()=>$('edit').hidden=true;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit-note],[data-edit-task]');if(!b)return;const L=life();
+  const x=b.dataset.editNote?L.notes.find(n=>n.id===b.dataset.editNote):L.tasks.find(t=>t.id===b.dataset.editTask);if(x)openEdit(x)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+const VAPID='BNxnPU5C-HL3F-qqVCk--wOazg0muywg4saDL6ij7aC4qLScDsC7_2b5Itj-3ayanW1FJfbx2EGgvclwOzg6Vz0';
+const b64=s=>{const p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+let swReg=null;
+async function subscribePush(ask){if(!('serviceWorker' in navigator)||!('PushManager' in window)){if(ask)toast('هالمتصفح ما يدعم الإشعارات. بالآيفون: ضيف دفتري للشاشة الرئيسية وافتحه منها',null);return false}
+  try{swReg=swReg||await navigator.serviceWorker.ready;let p=Notification.permission;if(p==='default'&&ask)p=await Notification.requestPermission();
+    if(p!=='granted'){if(ask)toast('ما سمحت بالإشعارات. تگدر تفعلها من إعدادات المتصفح',null);renderPushBtn();return false}
+    let sub=await swReg.pushManager.getSubscription();if(!sub)sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+    const j=sub.toJSON();const {error}=await SB.from('daftari_push').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:uid});
+    if(error)throw error;if(ask)toast('تفعّلت الإشعارات — المنبه يوصلك حتى لو التطبيق مسكّر',null);renderPushBtn();return true}
+  catch(e){if(ask)toast('ما گدرت أفعّل الإشعارات، جرب مرة ثانية',null);return false}}
+function renderPushBtn(){const ok=window.Notification&&Notification.permission==='granted';$('notifBtn').textContent=ok?'الإشعارات شغالة':'فعّل إشعارات الجهاز';$('notifBtn').classList.toggle('pri',!ok)}
+$('notifBtn').onclick=()=>{armAudio();subscribePush(true)};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='open-tab'){S.tab=e.data.tab;renderTabs()}});
+
+/* ---- الدخول ---- */
+let mode='in';
+$('lNew').onclick=()=>{mode=mode==='in'?'up':'in';$('lGo').textContent=mode==='in'?'دخول':'سوّي الحساب';$('lNew').textContent=mode==='in'?'ما عندي حساب — سوّي حساب جديد':'عندي حساب — رجّعني للدخول';$('lPass').autocomplete=mode==='in'?'current-password':'new-password';$('lErr').textContent=''};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('lErr').textContent='';$('lGo').disabled=true;const email=$('lEmail').value.trim(),password=$('lPass').value;
+  try{const r=mode==='in'?await SB.auth.signInWithPassword({email,password}):await SB.auth.signUp({email,password});
+    if(r.error)throw r.error;if(!r.data.session){$('lErr').textContent='انبعثلك رابط تأكيد على الإيميل، أكده وارجع سجل دخول';return}}
+  catch(err){const m=String(err.message||'');$('lErr').textContent=/Invalid login/i.test(m)?'الإيميل أو الرمز غلط':/already registered/i.test(m)?'هذا الإيميل عنده حساب، سجل دخول':/Password/i.test(m)?'الرمز لازم 6 حروف أو أكثر':'ما صار، تأكد من النت وحاول مرة ثانية'}
+  finally{$('lGo').disabled=false}};
+$('logout').onclick=async()=>{await SB.auth.signOut()};
+function startUser(u){if(uid===u.id)return;uid=u.id;$('who').textContent=u.email||'';$('login').hidden=true;
+  const c=lsGet(ckey());if(c){cache.life=c.life;cache.money=c.money;Object.entries(c.synced||{}).forEach(([k,a])=>synced[k]=new Map(a));render()}
+  loadAll().then(()=>{check()});renderPushBtn();if(window.Notification&&Notification.permission==='granted')subscribePush(false)}
+function stopUser(){uid=null;delete cache.life;delete cache.money;Object.keys(synced).forEach(k=>synced[k]=new Map());$('login').hidden=false;render()}
+SB.auth.onAuthStateChange((ev,session)=>{if(session?.user)startUser(session.user);else stopUser()});
+
+/* ---- التشغيل ---- */
+render();setSync(1);
+}
+</script>
+</body>
+</html>
