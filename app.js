@@ -475,7 +475,7 @@ function vBarUI(x){const B=$('vBar');if(!B)return;const v=$('vS').querySelector(
   B.innerHTML=`<button id="vLis" class="${LIS&&LIS.x===x?'on':''}">${ic('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3')}${LIS&&LIS.x===x?'وقّفي الاستماع واحفظي':'مايا تسمع الفيديو'}</button>${v?`<button id="vFr">${ic('M4 7h3l2-2h6l2 2h3v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}حللي مشاهد الفيديو</button>`:''}<div class="vm" id="vMsg">${LIS&&LIS.x===x?'<span class="vlive">● مايا تسمع…</span> شغّلي الفيديو بصوت مسموع.':!x.pages.some(p=>!p.ph)&&!x.webNote&&!v?'شغّلي الفيديو فوق. حتى تتعلّمه مايا: الصقي نصّه («…المزيد» ثم «إظهار النص» بيوتيوب)، أو شغّليه من جهاز ثاني قريب واضغطي «مايا تسمع».':v?'«مايا تسمع» تكتب كلام الأستاذ بالدقائق، و«حللي المشاهد» تقرا السبورة والشرائح من الصور.':'شغّلي الفيديو على يوتيوب بصوت عالي واضغطي «مايا تسمع»، وهي تكتب كلام الأستاذ بالدقائق.'}</div>`;
   $('vLis').onclick=()=>vListen(x);const f=$('vFr');if(f)f.onclick=()=>vFrames(x,v)}
 function vPasteUI(x){const L=$('vL');L.innerHTML=`<div style="display:block;padding:4px;cursor:default"><textarea id="vPT" rows="6" placeholder="الصقي نص الفيديو هنا مع الأوقات (0:00 …)" style="width:100%;border-radius:10px;border:1px solid #3A3145;background:#120E18;color:#F1E9F8;padding:8px;font:inherit;font-size:14px;line-height:1.7"></textarea><button id="vPS" style="margin-top:6px;height:40px;width:100%;border:0;border-radius:10px;background:#F4B8D0;color:#2A1630;font:inherit;font-weight:700;cursor:pointer">احفظي النص ومايا تتعلّمه</button></div>`;
-  const ta=$('vPT');ta.focus();$('vPS').onclick=()=>{const t=(ta.value||'').trim();if(!t)return;const segs=parseTr(t);x.pages=(segs.length?segs:[{p:0,text:t}]);x.kind='yt';srcSave();srcPanel(`انحفظ نص «${x.name}» ✓`);vOpen(x,0);autoBrief(x)}}
+  const ta=$('vPT');ta.focus();$('vPS').onclick=()=>{const t=(ta.value||'').trim();if(!t)return;const segs=parseTr(t);x.pages=(segs.length?segs:[{p:0,text:t}]);x.kind='yt';delete x.terms;srcSave();srcPanel(`انحفظ نص «${x.name}» ✓`);vOpen(x,0);autoBrief(x)}}
 function vListen(x){
   if(LIS){const L0=LIS;LIS=null;try{DICT&&DICT.stop().catch(()=>{})}catch(e){}setTimeout(()=>vSaveHeard(L0),600);vBarUI(L0.x);return}
   if(!DICT){$('vMsg').textContent='الاستماع ما مدعوم بهذا المتصفح. الصقي نص الفيديو بدالها.';return}
@@ -496,7 +496,7 @@ function vSaveHeard(L0,why){const x=L0.x;if(!L0.lines.length&&L0.partial){L0.lin
   x.pages=x.pages.filter(p=>!p.ph&&!/من الجهاز\./.test(p.text));
   const keep=x.kind==='yt'?x.pages.filter(p=>!segs.some(s=>Math.abs(s.p-p.p)<30)):[];
   x.webNote=x.kind==='ytweb'?x.pages.map(p=>p.text).join('\n'):x.webNote;
-  x.pages=[...keep,...segs.map(s=>({p:s.p,text:s.text.trim()}))].sort((a,b)=>a.p-b.p);x.kind='yt';srcSave();
+  x.pages=[...keep,...segs.map(s=>({p:s.p,text:s.text.trim()}))].sort((a,b)=>a.p-b.p);x.kind='yt';delete x.terms;srcSave();
   srcPanel(`مايا سمعت ${L0.lines.length} جملة وحفظتها بالدقائق.`);if(vCur===x)vOpen(x,0);autoBrief(x)}
 async function vFrames(x,v){const m=$('vMsg');if(!v||!v.duration){m.textContent='شغّلي الفيديو من جهازج أول.';return}
   try{const s=await getSample();if(!s)throw{code:'none'};const lim=s.limits?await s.limits():{};if(!lim.images)throw{code:'img'};
@@ -516,7 +516,7 @@ function vOpen(x,t){const b=vEnsure();vCur=x;b.classList.add('on');b.classList.r
     v.addEventListener('loadedmetadata',()=>{v.currentTime=t||0;v.play().catch(()=>{});
       if(!v.videoWidth){const n=document.createElement('div');n.style.cssText='position:absolute;inset:auto 8px 8px 8px;background:rgba(27,19,37,.92);color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6';n.textContent='الصوت شغّال بس الصورة ما تطلع: صيغة الفيديو (غالباً HEVC/H.265 من الموبايل) ما يقراها المتصفح. حوّليه لـ MP4 (H.264) أو صوّريه بإعداد «الأكثر توافقاً».';S.style.position='relative';S.appendChild(n)}},{once:true});
     v.onerror=()=>{S.innerHTML='<div>ما گدرت أشغّل هذا الملف. جرّبي ملف MP4.</div>'};
-    v.ontimeupdate=()=>{const rows=[...$('vL').children];let k=-1;x.pages.forEach((pg,i)=>{if(pg.p<=v.currentTime)k=i});rows.forEach((r,i)=>r.classList.toggle('cur',i===k))}}
+    v.ontimeupdate=()=>{const rows=[...$('vL').querySelectorAll('[data-i]')];let k=-1;x.pages.forEach((pg,i)=>{if(pg.p<=v.currentTime)k=i});rows.forEach((r,i)=>r.classList.toggle('cur',i===k))}}
   else if(x.local){S.innerHTML=`<div>اختاري نفس الملف من جهازج حتى يشتغل هنا.<br><label>اختاري الملف<input type="file" accept="video/*,audio/*" hidden id="vFile"></label></div>`;$('vFile').onchange=e=>{const f=e.target.files[0];if(!f)return;VF[x.vid]=URL.createObjectURL(f);vOpen(x,t)}}
   else if(/^[A-Za-z0-9_-]{11}$/.test(x.vid)){S.innerHTML='';S.style.padding='0';const fr=document.createElement('iframe');fr.id='ytF';fr.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';fr.allowFullscreen=true;fr.title=x.name;fr.style.cssText='width:100%;height:100%;border:0;display:block';
     fr.src=`https://www.youtube-nocookie.com/embed/${x.vid}?enablejsapi=1&playsinline=1&rel=0&start=${Math.round(t||0)}&autoplay=${t?1:0}&origin=${encodeURIComponent(location.origin)}`;
@@ -524,8 +524,40 @@ function vOpen(x,t){const b=vEnsure();vCur=x;b.classList.add('on');b.classList.r
   vBarUI(x);
   const L=$('vL');const real=x.pages.filter(p=>!p.ph);L.innerHTML=x.kind==='yt'&&!real.length?`<p style="margin:8px;color:#BDB3C9;line-height:1.8">${x.webNote?esc(x.webNote.slice(0,900)):'هنا يطلع كلام الفيديو بالدقائق بعد ما مايا تسمعه.'}</p>`:x.kind==='yt'?x.pages.map((pg,i)=>`<div data-i="${i}"><span>${mmss(pg.p)}</span><p style="margin:0">${esc(pg.text.slice(0,220))}${pg.text.length>220?'…':''}</p></div>`).join(''):`<p style="margin:6px;color:var(--mute)">${esc(x.pages[0].text.slice(0,900))}</p>`;
   L.querySelectorAll('[data-i]').forEach(r=>r.onclick=()=>{const pg=x.pages[+r.dataset.i],v=S.querySelector('video'),yf=S.querySelector('#ytF');if(v){v.currentTime=pg.p;v.play().catch(()=>{})}else if(yf){try{yf.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[pg.p,true]}),'*');yf.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*')}catch(e){}L.querySelectorAll('[data-i]').forEach(q=>q.classList.toggle('cur',q===r))}else vOpen(x,pg.p)});
-  if(x.kind==='yt'&&t){const i=x.pages.reduce((a,pg,j)=>pg.p<=t?j:a,0),r=L.children[i];if(r){r.classList.add('cur');r.scrollIntoView({block:'nearest'})}}
+  if(x.kind==='yt'&&t){const i=x.pages.reduce((a,pg,j)=>pg.p<=t?j:a,0),r=L.querySelectorAll('[data-i]')[i];if(r){r.classList.add('cur');r.scrollIntoView({block:'nearest'})}}
+  vTermsUI(x);if(!x.terms)vTerms(x);
 }
+function vSeek(x,sec){const S=$('vS');if(!S||vCur!==x)return vOpen(x,sec);const v=S.querySelector('video'),yf=S.querySelector('#ytF');
+  if(v){v.currentTime=sec;v.play().catch(()=>{})}else if(yf){try{yf.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[sec,true]}),'*');yf.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*')}catch(e){}}}
+async function vTerms(x){const txt=x.pages.filter(p=>!p.ph).map(p=>(p.p!=null&&x.kind==='yt'?'['+mmss(p.p)+'] ':'')+p.text).join('\n').slice(0,30000);
+  if(x._tb||txt.length<200)return;x._tb=1;if(vCur===x)vTermsUI(x);
+  try{const s=await getSample();if(!s)return;
+    const r=await s(`From this lesson transcript, pick the 8 to 16 most important study terms a student would want explained (scientific words, concepts, processes, names). Copy each term EXACTLY as it is written in the transcript (same spelling), 1 to 4 words. Reply ONLY with JSON: {"terms":[{"t":"term exactly as in text","g":"very short Arabic gloss, max 8 words"}]}\n\nTranscript:\n${txt}`,{modelTier:'default'});
+    const tx=r.text||'',j=JSON.parse(tx.slice(tx.indexOf('{'),tx.lastIndexOf('}')+1));
+    const seen=new Set();x.terms=(j.terms||[]).map(z=>({t:String(z&&z.t||'').trim(),g:String(z&&z.g||'').trim()})).filter(z=>z.t&&z.t.length<40&&!seen.has(z.t)&&seen.add(z.t)).slice(0,16);srcSave()}
+  catch(e){}finally{delete x._tb;if(vCur===x)vTermsUI(x)}}
+function vTermsUI(x){const L=$('vL');if(!L||vCur!==x)return;let T=$('vTerms');
+  if(!T){T=document.createElement('div');T.id='vTerms';T.className='vterms';L.prepend(T)}
+  if(x._tb&&!x.terms){T.innerHTML='<span class="vth">مايا تطلّع المفردات المهمة…</span>';return}
+  if(!x.terms||!x.terms.length){T.innerHTML='';return}
+  T.innerHTML='<span class="vth">المفردات · اضغطي على أي وحدة حتى تشرحها مايا من مصادرج</span>'+x.terms.map((z,i)=>`<button class="vtm" data-t="${i}" title="${esc(z.g)}">${esc(z.t)}</button>`).join('');
+  const terms=x.terms.map((z,i)=>({i,t:z.t})).sort((a,b)=>b.t.length-a.t.length),alt=terms.map(z=>esc(z.t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),re=alt?new RegExp(alt,'g'):null;
+  L.querySelectorAll('[data-i] p').forEach(p=>{if(!re||p.dataset.dec)return;p.dataset.dec=1;p.innerHTML=p.innerHTML.replace(re,m=>{const z=terms.find(q=>esc(q.t)===m);return z?`<button class="vtm in" data-t="${z.i}">${m}</button>`:m})});
+  L.querySelectorAll('.vtm').forEach(b=>b.onclick=e=>{e.stopPropagation();vTerm(x,+b.dataset.t)})}
+async function vTerm(x,i){const z=x.terms&&x.terms[i];if(!z)return;const L=$('vL');let B=$('vExp');
+  if(!B){B=document.createElement('div');B.id='vExp';B.className='vexp';const T=$('vTerms');T?T.after(B):L.prepend(B)}
+  L.scrollTop=0;x.expl=x.expl||{};
+  const show=(o)=>{B.innerHTML=`<div class="vxh"><b>${esc(z.t)}</b><button class="vx0" aria-label="إغلاق الشرح">×</button></div><div class="vxb">${fmt(o.text,o.ex)}</div><div class="vxc" id="vXc"></div>${o.links&&o.links.length?'<div class="vxl"><b>مصادر من الويب:</b>'+o.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`).join('')+'</div>':''}<div class="vxa"><button data-a="web">ابحثي عن مصادر أكثر بالويب</button><button data-a="nb">أضيفي للدفتر الذكي</button></div>`;
+    B.querySelector('.vx0').onclick=()=>B.remove();
+    B.querySelectorAll('.cit').forEach(c=>c.onclick=e=>{e.stopPropagation();const q=o.ex[+c.dataset.c-1];if(!q)return;const w=$('vXc');w.innerHTML=`<b>${esc(q.src)}${where(q)?' · '+esc(where(q)):''}</b><br>${esc(q.text.slice(0,500))}${q.text.length>500?'…':''}${q.kind==='yt'&&q.vid===x.vid?` <button class="vlink" data-go="${q.p}">▶ شغّلي من هنا</button>`:''}`;const g=w.querySelector('[data-go]');if(g)g.onclick=()=>vSeek(x,+g.dataset.go)});
+    B.querySelector('[data-a=nb]').onclick=()=>toNotebook(z.t,o.text.replace(/\[\d+\]/g,''));
+    B.querySelector('[data-a=web]').onclick=()=>run(true)};
+  const run=async(web)=>{B.innerHTML=`<div class="vxh"><b>${esc(z.t)}</b></div><div class="vxb" style="color:#BDB3C9">${web?'مايا تدوّر مصادر بالويب…':'مايا تشرح من مصادرج…'}</div>`;
+    try{const s=await getSample();if(!s)throw{code:'none'};const ex=pickEx(z.t+' '+z.g,8,12000);
+      const res=await s(`A student tapped the term "${z.t}" (${z.g}) while studying a lesson video. Explain it in clear, friendly Modern Standard Arabic in 3 to 6 short sentences, then one concrete example, then one line starting with "تذكّري:" with the key point to memorise. Base the explanation on the numbered excerpts from her sources and cite them like [2]. ${web?'Also search the web for reliable educational sources and use them; cite web facts in words (no numbers).':'If the excerpts are not enough, add one short paragraph that starts with "(من خارج المصادر)".'}\n\nExcerpts:\n${exText(ex)}`,{modelTier:'default',webSearch:!!web});
+      const o={text:(res.text||'').trim(),ex,links:(res.sources||[]).filter(l=>/^https:\/\//.test(l.url)).slice(0,6)};if(!web){x.expl[z.t]=o;srcSave()}show(o)}
+    catch(e){B.innerHTML=`<div class="vxh"><b>${esc(z.t)}</b><button class="vx0">×</button></div><div class="vxb">${e&&e.code==='rate_limited'?'وصلتي للحد هسه. جرّبي بعد شوية.':e&&e.code==='none'?'الشرح يشتغل بعد تسجيل الدخول.':'ما گدرت أشرحها هسه. جرّبي مرة ثانية.'}</div>`;B.querySelector('.vx0').onclick=()=>B.remove()}};
+  if(x.expl[z.t])show(x.expl[z.t]);else run(false)}
 function addSource(x,quiet){x.id=Date.now()+Math.random();x.on=true;SRC.sources.push(x);srcSave();if(x.vid)setTimeout(()=>vOpen(x,0),50);if(quiet)return;
   const len=x.pages.reduce((a,p)=>a+p.text.length,0);
   if((x.kind==='txt'||x.kind==='yt')&&len<300){srcPanel(`انضاف «${x.name}». النص قصير، فمايا تدوّر مصادر عنه بالويب…`);chatRender();discover((x.kind==='yt'?x.name+' ':'')+x.pages.map(p=>p.text).join(' '),true);return}
