@@ -153,6 +153,30 @@
     return j;
   };
 
+  /* ---------- YouTube (official API, teacher-connected channels) ---------- */
+  async function ytCall(path, body) {
+    const { data } = await sb.auth.getSession();
+    const sess = data && data.session;
+    if (!sess) throw { code: 'not_granted' };
+    const r = await fetch(SB_URL + '/functions/v1/maya-yt' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + sess.access_token, apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw { code: j.code || 'server', message: j.message || '' };
+    return j;
+  }
+  window.MAYA_YT = {
+    captions: (vid) => ytCall('/captions', { vid }),
+    mine: () => ytCall('/mine'),
+    async connect() { const j = await ytCall('/start', { return_to: location.origin + location.pathname }); location.href = j.url; },
+  };
+  try {
+    const q = new URLSearchParams(location.search).get('yt');
+    if (q) {
+      const M = { ok: 'انربطت قناتك ✓ هسه أي فيديو منها تضيفه طالبة، كلامه يطلع كلمة كلمة تلقائياً.', denied: 'ما انربطت القناة. لازم توافقين على كل الصلاحيات.', nochannel: 'هذا الحساب ما بيه قناة يوتيوب.', expired: 'الرابط انتهى. جرّبي مرة ثانية.' };
+      document.addEventListener('DOMContentLoaded', () => banner(M[q] || '', q === 'ok' ? '' : 'stay'));
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  } catch (e) {}
+
   const services = { sample, tts: makeTTS(), dictation: makeDictation() };
   window.claude = { use: (name) => Promise.resolve(services[name] || null) };
 
