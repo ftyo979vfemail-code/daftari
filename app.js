@@ -503,9 +503,10 @@ async function vTranscribe(x,v){const url=VF[x.vid];if(!url)return;x._tr=1;const
     const ab=await new Promise((ok,no)=>{const p=ac.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)});const sr=ab.sampleRate,ch=ab.numberOfChannels,N=ab.length;
     const step=sr===16000?1:sr/16000,M=Math.floor(N/step),mono=new Float32Array(M),chs=[...Array(ch)].map((_,c)=>ab.getChannelData(c));
     for(let i=0;i<M;i++){const k=Math.floor(i*step);let s2=0;for(let c=0;c<ch;c++)s2+=chs[c][k];mono[i]=s2/ch}try{ac.close()}catch(e){}
-    const CH=16000*150,parts=Math.ceil(M/CH),segs=[],words=[];
-    for(let i=0;i<parts;i++){set(`مايا تكتب كلام الفيديو… ${i+1} من ${parts}`);const j=await window.MAYA_STT(wavChunk(mono.subarray(i*CH,Math.min(M,(i+1)*CH)),16000),i*150,'ar');segs.push(...(j.segments||[]));words.push(...(j.words||[]));if(j.words&&j.words.length){vAddWords(x,j.words);if(vCur===x)vWordsUI(x)}
-      if(j.segments&&j.segments.length&&i===0){}}
+    const cuts=[0];{let p=16000*30;while(p<M){cuts.push(p);p+=16000*120}}cuts.push(M);const parts=cuts.length-1,segs=[];let done=0;
+    const one=async i=>{const j=await window.MAYA_STT(wavChunk(mono.subarray(cuts[i],cuts[i+1]),16000),cuts[i]/16000,'ar');segs.push(...(j.segments||[]));if(j.words&&j.words.length){vAddWords(x,j.words);if(vCur===x)vWordsUI(x)}done++;set(`مايا تكتب كلام الفيديو… ${Math.round(done/parts*100)}% (تگدرين تشغّلين الفيديو هسه)`)};
+    set('مايا تكتب كلام الفيديو… 0%');await one(0);if(x.words&&x.words.length&&vCur===x){vTermsUI(x)}
+    let next=1;const worker=async()=>{while(next<parts){const i=next++;await one(i)}};await Promise.all([worker(),worker()]);segs.sort((p,q)=>p.start-q.start);
     vSaveSegs(x,segs,'كتبت كلام الفيديو',[])}
   catch(e){set(e&&e.code==='not_granted'?'سجّلي دخول أول.':e&&e.code==='no_key'?'تحويل الصوت لنص ينتظر مفتاحه بالخادم.':e&&e.code==='rate_limited'?'وصلتي للحد اليومي.':'ما گدرت أقرا صوت هذا الملف. جرّبي ملف MP4 أو MP3.')}
   finally{delete x._tr;if(vCur===x)vBarUI(x)}}
@@ -618,10 +619,16 @@ function vWordsUI(x){const L=$('vL');if(!L||vCur!==x)return;const W=x.words;let 
 function vMarkKeys(x){const L=$('vL');if(!L||!x.terms||!x.words)return;const keys=x.terms.map(z=>wClean(z.t)).filter(Boolean);
   L.querySelectorAll('.vw').forEach(b=>{const w=wClean(b.textContent);b.classList.toggle('key',!!w&&w.length>1&&keys.some(k=>k===w||k.split(/\s+/).includes(w)))})}
 let FOL=null;
+function vSub(x,t,k){const S=$('vS');if(!S)return;let c=S.querySelector('.vsub');
+  if(!c){c=document.createElement('div');c.className='vsub';S.style.position='relative';S.appendChild(c);c.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.stopPropagation();const kk=+b.dataset.k,W=x.words,w=W[kk];if(!w)return;vExplain(x,{t:wClean(w.w),g:'',s:w.s,ctx:W.slice(Math.max(0,kk-12),kk+13).map(q=>q.w).join(' ')})})}
+  if(k<0||!x.words[k]||t-x.words[k].s>4){c.style.opacity='0';return}
+  let a=k,b=k;while(a>0&&x.words[k].s-x.words[a-1].s<3.2&&k-a<7)a--;while(b<x.words.length-1&&x.words[b+1].s-x.words[k].s<2&&b-k<5)b++;
+  const key=a+'-'+b+'-'+k;if(c.dataset.key===key)return;c.dataset.key=key;c.style.opacity='1';
+  c.innerHTML=x.words.slice(a,b+1).map((w,i)=>`<button data-k="${a+i}" class="${a+i===k?'on':''}${a+i>k?' next':''}">${esc(w.w)}</button>`).join(' ')}
 function vFollow(x){clearInterval(FOL);FOL=setInterval(()=>{if(vCur!==x||!$('vbox')||!$('vbox').classList.contains('on')){return}
   if(!x.words||!x.words.length)return;const v=$('vS')&&$('vS').querySelector('video');const t=v?v.currentTime:window.__ytT;if(t==null)return;
   let lo=0,hi=x.words.length-1,k=-1;while(lo<=hi){const m=(lo+hi)>>1;if(x.words[m].s<=t+.15){k=m;lo=m+1}else hi=m-1}
-  const L=$('vL');if(!L)return;const prev=L.querySelector('.vw.now');const b=k>=0?L.querySelector(`.vw[data-k="${k}"]`):null;
+  vSub(x,t,k);const L=$('vL');if(!L)return;const prev=L.querySelector('.vw.now');const b=k>=0?L.querySelector(`.vw[data-k="${k}"]`):null;
   if(prev&&prev!==b)prev.classList.remove('now');if(b&&!b.classList.contains('now')){b.classList.add('now');if(!L.matches(':hover')&&!$('vExp')){const r=b.getBoundingClientRect(),q=L.getBoundingClientRect();if(r.top<q.top+40||r.bottom>q.bottom-10)b.scrollIntoView({block:'center',behavior:'smooth'})}}},300)}
 function vAddWords(x,words){if(!words||!words.length)return;const W=x.words||[];const lo=words[0].s-.05,hi=words[words.length-1].s+.05;
   x.words=[...W.filter(w=>w.s<lo||w.s>hi),...words].sort((a,b)=>a.s-b.s)}
