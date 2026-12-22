@@ -118,6 +118,19 @@ button,input,textarea{font:inherit;color:inherit}
 #mhome .h-hero p{margin:0;font-family:'Readex Pro',sans-serif;font-size:clamp(16px,1.7vw,19px);font-weight:500;line-height:1.65}
 #mhome .h-mas{width:clamp(104px,15vw,168px);flex:none;margin-bottom:12px}
 #mhome .h-mas img{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 0 0 2px rgba(196,173,238,.55),0 14px 34px -12px rgba(160,110,230,.6)}
+#mhome button.h-mas{padding:0;border:0;background:none;cursor:pointer;border-radius:28px;animation:mhFloat 5s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#mhome button.h-mas:active{transform:scale(.97)}
+#mhome .h-talk img{animation:mhGlow .9s ease-in-out infinite}
+#mhome .h-hero .h-top{align-items:center}
+#mhome #mhTip{min-height:3.3em}
+#mhome .h-w{display:inline-block;opacity:0;animation:mhWord .28s ease-out forwards}
+#mhome .h-in{opacity:0;animation:mhWord .3s ease-out forwards}
+#mhome .h-vo{margin-inline-start:8px;height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:none;color:var(--mute);font-size:12px;cursor:pointer}
+#mhome .h-vo[aria-pressed=true]{background:var(--soft);color:var(--acc);border-color:var(--acc)}
+@keyframes mhFloat{50%{transform:translateY(-6px)}}
+@keyframes mhWord{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes mhGlow{50%{box-shadow:0 0 0 5px rgba(244,184,208,.55),0 16px 40px -10px rgba(190,130,250,.85)}}
+@media(prefers-reduced-motion:reduce){#mhome .h-w,#mhome .h-in{opacity:1}}
 #mhome .h-av img{display:block;width:100%;height:100%;object-fit:cover}
 #mhome .h-row{display:flex;gap:8px;flex-wrap:wrap}
 #mhome .h-bp{height:42px;padding:0 16px;border-radius:13px;border:0;background:var(--pink);color:var(--onpink);font-size:14px;font-weight:700;cursor:pointer}
@@ -215,9 +228,9 @@ button,input,textarea{font:inherit;color:inherit}
   </header>
   <div class="h-body">
     <div class="h-col">
-      <div class="h-hero"><div class="h-top"><div class="h-t"><div class="h-k">مايا · مساعدتج الدراسية</div><p id="mhTip"></p><div class="h-row" id="mhTipB"></div>
+      <div class="h-hero"><div class="h-top"><div class="h-t"><div class="h-k">مايا · مساعدتج الدراسية <button type="button" class="h-vo" id="mhVoice" aria-pressed="false"></button></div><p id="mhTip" role="status"></p><div class="h-row" id="mhTipB"></div>
         </div>
-        <div class="h-mas"><img src="maya.webp" alt="مايا" width="560" height="560"></div></div><form class="h-ask" id="mhAsk" autocomplete="off"><svg class="h-i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><input id="mhAskQ" placeholder="اسألي مايا أي شي عن دروسج…" enterkeyhint="send"><button type="submit">اسألي</button></form></div>
+        <button type="button" class="h-mas" id="mhMas" aria-label="احچي ويا مايا"><img src="maya.webp" alt="مايا" width="560" height="560"></button></div><form class="h-ask" id="mhAsk" autocomplete="off"><svg class="h-i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><input id="mhAskQ" placeholder="اسألي مايا أي شي عن دروسج…" enterkeyhint="send"><button type="submit">اسألي</button></form></div>
       <div class="h-next" id="mhNext"></div>
       <div class="h-stats">
         <div><small>دراسة اليوم</small><b id="mhMin">0</b></div>
@@ -270,8 +283,8 @@ button,input,textarea{font:inherit;color:inherit}
   function name(){const d=load();if(d.name)return d.name;const u=($('mayaWho')&&$('mayaWho').textContent)||'';return (u.split('@')[0]||'').replace(/[._\d-]+/g,' ').trim()}
 
   /* exams */
-  function exams(){return load().exams.filter(e=>e.at&&new Date(e.at)>new Date(Date.now()-864e5)).sort((a,b)=>new Date(a.at)-new Date(b.at))}
-  function left(at){const ms=new Date(at)-Date.now();if(ms<=0)return 'اليوم';const d=Math.floor(ms/864e5);if(d===0){const h=Math.floor(ms/36e5);return h?'بعد '+h+' ساعة':'بعد دقايق'}return d===1?'باچر':'بعد '+d+' يوم'}
+  function exams(){return load().exams.filter(e=>e.at&&!e.fb&&new Date(e.at)>new Date(Date.now()-72e5)).sort((a,b)=>new Date(a.at)-new Date(b.at))}
+  function left(at){const ms=new Date(at)-Date.now();if(ms<=0)return 'هسه';const d=dDiff(at,Date.now());if(d===0){const h=Math.floor(ms/36e5);return h>10?'اليوم':h>2?'بعد '+h+' ساعات':h===2?'بعد ساعتين':h===1?'بعد ساعة':'بعد دقايق'}return d===1?'باچر':'بعد '+nDays(d)}
   function countdown(){const e=exams()[0],el=$('mhCD');if(!e||!el)return;let ms=Math.max(0,new Date(e.at)-Date.now());const d=Math.floor(ms/864e5);ms-=d*864e5;const h=Math.floor(ms/36e5);ms-=h*36e5;const m=Math.floor(ms/6e4);const s=Math.floor((ms-m*6e4)/1e3);
     el.innerHTML=`<span><b>${d}</b>يوم</span><span><b>${pad(h)}</b>ساعة</span><span><b>${pad(m)}</b>دقيقة</span><span><b>${pad(s)}</b>ثانية</span>`}
   function rNext(){const e=exams()[0],box=$('mhNext');
@@ -289,7 +302,7 @@ button,input,textarea{font:inherit;color:inherit}
     $('mhDone').textContent=L.length?L.filter(t=>t.d).length+' من '+L.length:'';
     if(!L.length){box.innerHTML='<div class="h-empty">شنو تريدين تخلصين اليوم؟ ضيفي مهمة واشريها من تخلصيها ✓</div>';return}
     box.innerHTML=L.map(t=>`<div class="h-tk ${t.d?'h-on':''}"><button class="h-c" type="button" data-tg="${esc(t.id)}" aria-pressed="${!!t.d}"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></button><span>${esc(t.t)}</span><button class="h-x" type="button" data-dt="${esc(t.id)}" aria-label="حذف">×</button></div>`).join('');
-    box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const d=load(),L=d.tasks[k]||[];const t=L.find(x=>x.id===b.dataset.tg);if(t)t.d=!t.d;save(d);render()});
+    box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const d=load(),L=d.tasks[k]||[];const t=L.find(x=>x.id===b.dataset.tg);if(t)t.d=!t.d;save(d);render();if(t&&t.d)say('r',(d.tasks[k]||[]).every(x=>x.d)?'كملتي كل مهام اليوم! 🎉':pick(['عفية! وحدة أقل ✓','بطلة! كمّلي هيج 💪']),[more])});
     box.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{const d=load();d.tasks[k]=(d.tasks[k]||[]).filter(x=>x.id!==b.dataset.dt);save(d);render()})}
   /* schedule */
   function rWeek(){const d=load(),now=new Date(),box=$('mhWeek');let h='';const ex=exams();
@@ -301,19 +314,86 @@ button,input,textarea{font:inherit;color:inherit}
     const rows=ex.map(e=>{const x=new Date(e.at);return `<div><span class="h-tm">${pad(x.getHours())}:${pad(x.getMinutes())}</span><span class="h-cl" style="background:#F4B8D0"></span><span class="h-nm">امتحان ${esc(e.s)}</span><span class="h-mn">📝</span></div>`}).concat(L.map(s=>`<div><span class="h-tm">${esc(s.t)}</span><span class="h-cl" style="background:#C4ADEE"></span><span class="h-nm">${esc(s.n)}</span><span class="h-mn">${esc(s.m||'')}</span><button class="h-x" type="button" data-ds="${esc(s.id)}" aria-label="حذف">×</button></div>`));
     $('mhSlots').innerHTML=rows.length?rows.join(''):`<div style="justify-content:center;color:var(--mute);font-size:13.5px">ماكو مواعيد ${selDay===0?'اليوم':'هذا اليوم'}. اضغطي «+ موعد».</div>`;
     $('mhSlots').querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{const d=load();d.plan[dw]=(d.plan[dw]||[]).filter(x=>x.id!==b.dataset.ds);save(d);render()})}
-  /* tip */
-  function rTip(){const e=exams()[0],d=load(),k=dkey(),T=d.tasks[k]||[],open=T.filter(t=>!t.d);let p,b;
-    const S=J('maya3d:src'),src=(S&&S.sources)||[];
-    if(e&&new Date(e.at)-Date.now()<8*864e5){p=`امتحان ${e.s} ${left(e.at)}. خلّينا نراجع ${e.c||'المادة'} اليوم 20 دقيقة، وبعدها أسويلج أسئلة من مصادرج.`;b=[['ابدئي المراجعة',()=>ask('سويلي مراجعة سريعة وأسئلة عن '+e.s+(e.c?' - '+e.c:''))],['ضيفيها مهمة',()=>{const d=load();(d.tasks[k]=d.tasks[k]||[]).push({id:uid(),t:'مراجعة '+e.s+(e.c?' · '+e.c:''),d:false});save(d);render()}]]}
-    else if(open.length){p=`باقيلج ${open.length} ${open.length>2&&open.length<11?'مهام':'مهمة'} اليوم. أولها: «${open[0].t}». يلا نخلصها سوا 💪`;b=[['افتحي الدفتر',()=>go('notebook')]]}
-    else if(!src.length){p='ارفعي أول محاضرة أو فيديو بمصادرج، ومايا تشرحه وتسويلج ملخص وأسئلة.';b=[['أضيفي مصدر',()=>go('sources')]]}
-    else if(!d.exams.length){p='ضيفي مواعيد امتحاناتج حتى أرتبلج المراجعة وأحسبلج كم باقي.';b=[['+ امتحان',addExam]]}
-    else{p='شغل حلو! كل مهام اليوم خالصة ✨ تريدين تراجعين شي من مصادرج؟';b=[['مصادري',()=>go('sources')]]}
-    $('mhTip').textContent=p;const bx=$('mhTipB');bx.innerHTML='';b.forEach(([t,f],i)=>{const x=document.createElement('button');x.type='button';x.className=i?'h-bg':'h-bp';x.textContent=t;x.onclick=f;bx.appendChild(x)})}
+  /* ---------- مايا تحچي: greeting, exam follow-up, last lecture, mood ----------
+     Everything comes from what the student saved here (home data + sources), so it works without the AI key. */
+  const DAY=864e5,mid=t=>{const x=new Date(t);return new Date(x.getFullYear(),x.getMonth(),x.getDate())};
+  const dDiff=(a,b)=>Math.round((mid(a)-mid(b))/DAY);
+  const nDays=n=>n===1?'يوم':n===2?'يومين':n<11?n+' أيام':n+' يوم';
+  const ago=t=>{const n=dDiff(Date.now(),t);return n<=0?'اليوم':n===1?'البارحة':'قبل '+nDays(n)};
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const exN=e=>'امتحان '+e.s+(e.c?' ('+e.c+')':'');
+  let talkOn=null,greeted=false,voice=false;try{voice=localStorage.getItem('maya:voice')==='1'}catch(e){}
+  const chat=d=>{const k=dkey();if(!d.chat||d.chat.day!==k)d.chat={day:k,done:[]};return d.chat};
+  const did=k=>{const d=load(),c=chat(d);if(!c.done.includes(k))c.done.push(k);save(d)};
+  const setEx=(id,fb)=>{const d=load(),x=d.exams.find(y=>y.id===id);if(x){x.fb=Object.assign(x.fb||{at:Date.now()},fb);save(d)}};
+
+  function speak(t){if(!voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F«»]/gu,''));u.lang='ar-SA';const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang));if(v)u.voice=v;u.pitch=1.12;speechSynthesis.speak(u)}catch(e){}}
+  function say(key,text,btns){talkOn=key;const p=$('mhTip'),bx=$('mhTipB');p.innerHTML='';let i=0;
+    text.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){p.appendChild(document.createTextNode(' '));return}const s=document.createElement('span');s.className='h-w';s.style.animationDelay=(i++*45)+'ms';s.textContent=w;p.appendChild(s)});
+    const m=$('mhMas');m.classList.remove('h-talk');void m.offsetWidth;m.classList.add('h-talk');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('h-talk'),i*45+500);
+    bx.innerHTML='';(btns||[]).forEach(([t,f,main])=>{const x=document.createElement('button');x.type='button';x.className=(main?'h-bp':'h-bg')+' h-in';x.style.animationDelay=Math.min(i*45,900)+'ms';x.textContent=t;x.onclick=f;bx.appendChild(x)});
+    speak(text)}
+  const more=['شي ثاني؟',()=>talk()];
+
+  function lastLec(){const S=J('maya3d:src'),src=(S&&S.sources)||[],d=load();if(!src.length)return null;
+    const n=src.reduce((a,b)=>(+b.id||0)>(+a.id||0)?b:a),o=d.last&&src.find(x=>x.id===d.last.id);
+    return o&&d.last.at>=(+n.id||0)?{x:o,at:d.last.at,op:true}:{x:n,at:+n.id||0,op:false}}
+  const openLec=x=>{if(!x.vid)return go('sources');go('sources');let n=0;const iv=setInterval(()=>{if(window.mayaOpenSource&&window.mayaOpenSource(x.id)||++n>40)clearInterval(iv)},150)};
+
+  /* after the exam */
+  function askExam(e){say('ex:'+e.id,`${exN(e)} كان ${ago(e.at)}. ها، شلون كان الامتحان وياج؟`,[
+    ['ممتاز 🎉',()=>exGood(e,'great'),1],['زين',()=>exGood(e,'good')],['نص ونص',()=>exHard(e,'mid')],['صعب',()=>exHard(e,'hard')],['تأجل',()=>exMoved(e)],['بعدين',()=>{did('ex:'+e.id);talk()}]])}
+  function exGood(e,v){setEx(e.id,{v});render();say('r',v==='great'?`عفية عليج! تعبج بـ${e.s} ما راح هدر 🎉 شنو أكثر شي فادج بالتحضير؟`:`حلو، خطوة زينة بـ${e.s} 🌸 شنو أكثر شي فادج بالتحضير؟`,
+    ['حل الأسئلة','الملخصات','المراجعة بوقت مبكر','الدفتر والرسم'].map(t=>[t,()=>{setEx(e.id,{good:t});say('r',`سجلتها عندي: «${t}» فادتج. راح أذكّرج بيها قبل الامتحان الجاي.`,[more])}]).concat([more]))}
+  function exHard(e,v){setEx(e.id,{v});render();say('r',`${v==='hard'?'أفهمج، الامتحان الصعب يتعب. امتحان واحد ما يحدد مستواج.':'ماشي الحال، ونكدر نرفعها المرة الجاية.'} شنو أكثر شي أثّر؟`,[
+    ['الوقت ما كفى',()=>exWhy(e,'الوقت ما كفى','المرة الجاية نتدرب على أسئلة بوقت محدد، حتى تتعودين على السرعة.')],
+    ['ما لحكت أراجع',()=>exWhy(e,'ما لحكتي تراجعين','المرة الجاية نبدي قبل بأسبوع، 20 دقيقة باليوم. ضيفي الموعد من هسه وأني أذكّرج.')],
+    ['أسئلة غريبة',()=>exWhy(e,'الأسئلة كانت غريبة','المرة الجاية نحل أسئلة متنوعة من مصادرج، مو بس نحفظ.')],
+    ['موضوع ما فهمته',()=>sheet('شنو الموضوع اللي ما فهمتيه؟','<label>اكتبيه وأشرحه إلج<input name="w" required maxlength="80" placeholder="مثلاً: الانقسام الاختزالي"></label>',f=>{const w=f.w.value.trim();if(!w)return false;setEx(e.id,{weak:w});say('r',`زين كلتيلي. «${w}» نفهمه سوا خطوة خطوة، تحبين نبدي هسه؟`,[['اشرحيلي ياه',()=>ask(`اشرحيلي «${w}» من مادة ${e.s} خطوة خطوة وبأمثلة بسيطة`),1],['خليها مهمة',()=>{addTask('أفهم: '+w);say('r','صارت بمهام اليوم ✓',[more])}],more])})]])}
+  function exWhy(e,why,tip){setEx(e.id,{why});say('r',tip,[['+ امتحان جاي',()=>addExam(e.s),1],more])}
+  function exMoved(e){const d=load();d.exams=d.exams.filter(x=>x.id!==e.id);save(d);render();say('r','زين، صار عدنا وقت زيادة. شوكت الموعد الجديد؟',[['حددي الموعد',()=>addExam(e.s,e.c),1],more])}
+  /* before the exam */
+  function preExam(e){const n=dDiff(e.at,Date.now()),d=load();const pv=d.exams.filter(x=>x.id!==e.id&&x.fb&&x.s.trim()===e.s.trim()).sort((a,b)=>new Date(b.at)-new Date(a.at))[0];
+    let mem='';if(pv){const f=pv.fb;mem=f.weak?` المرة الفاتت «${f.weak}» كان صعب عليج، خلّينا نتأكد منه.`:f.why?` المرة الفاتت كلتي ${f.why}، فخلّينا نستعد لها.`:f.good?` المرة الفاتت فادتج «${f.good}»، نعيدها؟`:''}
+    const rev=['ابدئي المراجعة',()=>{did('pre:'+e.id);ask('سويلي مراجعة سريعة وأسئلة عن '+e.s+(e.c?' - '+e.c:''))},1];
+    say('pre:'+e.id,`${exN(e)} ${left(e.at)}.${mem} شلون حاسة نفسج بيه؟`,[
+      ['جاهزة 💪',()=>{did('pre:'+e.id);say('r',n<=1?'حلو! مراجعة خفيفة ونامي زين، النوم يثبّت المعلومات. موفقة 🌸':'حلو! نثبّتها بكم سؤال سريع؟',[rev,more])}],
+      ['نص ونص',()=>{did('pre:'+e.id);say('r','زين، نركّز على اللي ناقص. أسويلج مراجعة وأسئلة، واللي تغلطين بيه نرجعله.',[rev,['خليها مهمة',()=>{addTask('مراجعة '+e.s+(e.c?' · '+e.c:''));say('r','صارت بمهام اليوم ✓',[more])}],more])}],
+      ['بعدني ما بديت',()=>{did('pre:'+e.id);say('r',n<=1?'ما يخالف، نبدي بالأهم. ملخص مركّز أول، وبعده أسئلة.':`عدنا ${n===2?'يومين':nDays(n)}، يكفي إذا بدينا اليوم. أول خطوة 20 دقيقة بس.`,[rev,['خليها مهمة',()=>{addTask('20 دقيقة '+e.s);say('r','صارت بمهام اليوم ✓',[more])}],more])}]])}
+  /* last lecture */
+  function askLec(L){const n=dDiff(Date.now(),L.at);say('lec',`آخر محاضرة ${L.op?'فتحناها':'ضفتيها'} كانت «${L.x.name||'مصدر'}» ${ago(L.at)}. ${n<1?'شلون لكيتيها؟':'بعدج تتذكرين فكرتها؟'}`,[
+    [n<1?'فهمتها':'إي أتذكرها',()=>{did('lec');say('r','عفية! نثبّتها بـ3 أسئلة سريعة؟',[['اختبريني',()=>ask(`اختبريني بـ3 أسئلة قصيرة عن «${L.x.name}» بدون ما تكتبين الأجوبة`),1],more])},1],
+    [n<1?'صعبة شوية':'نسيت شوية',()=>{did('lec');say('r','طبيعي، المراجعة هي اللي تثبّت. ألخصلج أهم الأفكار؟',[['لخصيها إلي',()=>ask(`لخصيلي أهم الأفكار من «${L.x.name}» بنقاط قصيرة`),1],['أفتحها',()=>openLec(L.x)],more])}],
+    ['نكمّلها',()=>{did('lec');openLec(L.x)}]])}
+  /* mood */
+  function askMood(){say('mood',pick(['شلونج اليوم؟','شلون يومج لحد هسه؟','شلون طاقتج اليوم؟']),[
+    ['تمام 😊',()=>{did('mood');say('r','حلو! خلّينا نستغل هالطاقة 🌸',[['يلا',()=>talk(),1]])},1],
+    ['تعبانة',()=>{did('mood');say('r','على مهلج. ارتاحي شوية واشربي مي، وإذا تحبين نسوي شي خفيف 10 دقايق بس.',[['شي خفيف',()=>talk(),1],['أرتاح هسه',()=>say('rest','زين تسوين. أني هنا من ترجعين 🌸',[['رجعت',()=>talk()]])]])}],
+    ['مضغوطة',()=>{did('mood');say('r','أفهمج. نأخذ شي واحد صغير بس ونعوف الباقي. وإذا الضغط طوّل، احچي ويا أحد قريب تثقين بيه.',[['نبدي بواحد',()=>talk(),1],['مو هسه',()=>say('rest','ما يخالف، خذي وقتج 🌸',[['رجعت',()=>talk()]])]])}]])}
+  function addTask(t){const d=load(),k=dkey();(d.tasks[k]=d.tasks[k]||[]).push({id:uid(),t:t.slice(0,80),d:false});save(d);render()}
+
+  function topic(){const d=load(),done=chat(d).done,now=Date.now(),k=dkey();
+    const past=d.exams.filter(e=>{const g=now-new Date(e.at);return !e.fb&&g>2*36e5&&g<14*DAY&&!done.includes('ex:'+e.id)}).sort((a,b)=>new Date(b.at)-new Date(a.at))[0];
+    if(past)return()=>askExam(past);
+    const e=exams().find(x=>new Date(x.at)>now);if(e&&dDiff(e.at,now)<8&&!done.includes('pre:'+e.id))return()=>preExam(e);
+    if(!done.includes('mood'))return askMood;
+    const L=lastLec();if(L&&!done.includes('lec'))return()=>askLec(L);
+    const open=(d.tasks[k]||[]).filter(t=>!t.d);
+    if(open.length)return()=>say('task',`${open.length===1?'باقيلج مهمة وحدة':open.length===2?'باقيلج مهمتين':'باقيلج '+open.length+(open.length<11?' مهام':' مهمة')} اليوم. نبدي بـ«${open[0].t}»؟`,[['خلصتها ✓',()=>{const d=load(),t=(d.tasks[k]||[]).find(x=>x.id===open[0].id);if(t)t.d=true;save(d);render();say('r',pick(['عفية! وحدة أقل ✓','بطلة! كمّلي هيج 💪']),[more])},1],['افتحي الدفتر',()=>go('notebook')]]);
+    if(!L)return()=>say('src','ارفعي أول محاضرة أو فيديو بمصادرج، ومايا تشرحه وتسويلج ملخص وأسئلة.',[['أضيفي مصدر',()=>go('sources'),1]]);
+    if(!d.exams.some(x=>new Date(x.at)>now))return()=>say('noex','عندج امتحان قريب؟ ضيفي موعده حتى أذكّرج بيه، وبعده أسألج شلون كان.',[['+ امتحان',()=>addExam(),1],['مصادري',()=>go('sources')]]);
+    return()=>say('idle','كلشي مرتب لليوم ✨ تحبين نراجع شي من مصادرج لو نكتب بالدفتر؟',[['مصادري',()=>go('sources'),1],['الدفتر',()=>go('notebook')]])}
+  function talk(){topic()()}
+  function hello(){const d=load(),g=d.seen?dDiff(Date.now(),d.seen):-1,first=!d.seen,today=g===0;d.seen=Date.now();save(d);greeted=true;const nm=name(),h=new Date().getHours(),t=h<5?'مساء الخير':h<12?'صباح الخير':h<17?'هلا بيج':'مساء النور',w=nm?' '+nm:'';
+    say('hi',first?`هلا${w}! أني مايا، أدرس وياج وأذكّرج بمحاضراتج وامتحاناتج.`:today?`هلا رجعتي${w} 🌸 نكمّل؟`:`${t}${w} 🌸 ${g===1?'نوّرتي، يوم ثاني سوا.':'نوّرتي! آخر مرة كانت قبل '+nDays(g)+'.'}`,[['هلا مايا 👋',()=>talk(),1]]);
+    clearTimeout(hello._t);hello._t=setTimeout(()=>{if(talkOn==='hi'&&vis)talk()},4200)}
+  function voiceUI(){const b=$('mhVoice');b.setAttribute('aria-pressed',voice);b.textContent=voice?'🔊 الصوت شغّال':'🔈 شغّلي صوتي'}
+  if('speechSynthesis' in window){voiceUI();$('mhVoice').onclick=()=>{voice=!voice;try{localStorage.setItem('maya:voice',voice?'1':'0')}catch(e){}voiceUI();if(voice)speak($('mhTip').textContent);else speechSynthesis.cancel()}}else $('mhVoice').hidden=true;
+  $('mhMas').onclick=()=>talk();
   function rStats(){const d=load();const m=d.mins[dkey()]||0;$('mhMin').textContent=m<60?m+' د':(m/60).toFixed(1)+' س';$('mhStreak').textContent=(d.streak.n||1)+' '+((d.streak.n||1)>2&&(d.streak.n||1)<11?'أيام':'يوم');
     const S=J('maya3d:src'),src=(S&&S.sources)||[];$('mhSrc').textContent=src.length;const T=d.tasks[dkey()]||[];$('mhTk').textContent=T.length?T.filter(t=>t.d).length+'/'+T.length:'0';const sn=d.streak.n||1;$('mhStrT').textContent='السلسلة: '+sn+' '+(sn>2&&sn<11?'أيام':'يوم');$('mhBars').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<Math.min(7,sn)?'h-on':'')+'"></i>').join('');$('mhStrS').textContent=sn>=7?'ممتازة! كمّلي هالسلسلة 💪':'كمّلي كل يوم حتى توصلين '+(sn<7?7:sn+1)+' أيام';
     const rb=$('mhRec');rb.innerHTML='';src.slice(-5).reverse().forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=(x.kind==='yt'?'▶ ':'📄 ')+(x.name||'مصدر');b.onclick=()=>go('sources');rb.appendChild(b)});$('mhRecS').hidden=!src.length}
-  function render(){rTip();rNext();rStats();rExams();rTasks();rWeek();rSlots()}
+  function render(){rNext();rStats();rExams();rTasks();rWeek();rSlots()}
 
   /* sheet */
   function sheet(title,fields,onok){const f=$('mhForm');f.innerHTML=`<h3>${esc(title)}</h3>`+fields+`<div class="h-act"><button class="h-ok" type="submit">حفظ</button><button class="h-no" type="button" id="mhCancel">إلغاء</button></div>`;
@@ -321,9 +401,9 @@ button,input,textarea{font:inherit;color:inherit}
     $('mhCancel').onclick=close;f.onsubmit=e=>{e.preventDefault();if(onok(f)!==false)close()}}
   function close(){$('mhSheet').style.display='none'}
   $('mhSheet').onclick=e=>{if(e.target.id==='mhSheet')close()};
-  function addExam(){const t=new Date(Date.now()+3*864e5);
-    sheet('امتحان جديد',`<label>المادة<input name="s" required placeholder="مثلاً: الأحياء" maxlength="40"></label><label>الفصل أو الموضوع (اختياري)<input name="c" placeholder="مثلاً: الفصل الثالث · الوراثة" maxlength="60"></label><div class="h-r2"><label>التاريخ<input name="d" type="date" required value="${dkey(t)}"></label><label>الوقت<input name="t" type="time" required value="09:00"></label></div>`,
-      f=>{const s=f.s.value.trim();if(!s||!f.d.value)return false;const at=new Date(f.d.value+'T'+(f.t.value||'09:00'));if(isNaN(at))return false;const d=load();d.exams.push({id:uid(),s,c:f.c.value.trim(),at:at.toISOString(),r:0});save(d);render()})}
+  function addExam(s0,c0){s0=typeof s0==='string'?s0:'';c0=typeof c0==='string'?c0:'';const t=new Date(Date.now()+3*864e5);
+    sheet('امتحان جديد',`<label>المادة<input name="s" required placeholder="مثلاً: الأحياء" maxlength="40" value="${esc(s0)}"></label><label>الفصل أو الموضوع (اختياري)<input name="c" placeholder="مثلاً: الفصل الثالث · الوراثة" maxlength="60" value="${esc(c0)}"></label><div class="h-r2"><label>التاريخ<input name="d" type="date" required value="${dkey(t)}"></label><label>الوقت<input name="t" type="time" required value="09:00"></label></div>`,
+      f=>{const s=f.s.value.trim();if(!s||!f.d.value)return false;const at=new Date(f.d.value+'T'+(f.t.value||'09:00'));if(isNaN(at))return false;const d=load();d.exams.push({id:uid(),s,c:f.c.value.trim(),at:at.toISOString(),r:0});save(d);render();say('r',`سجلت امتحان ${s} ${at>Date.now()?left(at):''}. أذكّرج بيه، وبعده أسألج شلون كان 🌸`,[more])})}
   $('mhAddEx').onclick=addExam;
   $('mhAddTk').onclick=()=>sheet('مهمة لليوم','<label>شنو المهمة؟<input name="t" required placeholder="مثلاً: حل 10 أسئلة كيمياء" maxlength="80"></label>',f=>{const t=f.t.value.trim();if(!t)return false;const d=load(),k=dkey();(d.tasks[k]=d.tasks[k]||[]).push({id:uid(),t,d:false});save(d);render()});
   $('mhAddSl').onclick=()=>{const dw=selDate().getDay();sheet('موعد يوم '+DOW[dw]+' (كل أسبوع)','<label>شنو الموعد؟<input name="n" required placeholder="مثلاً: محاضرة الأحياء" maxlength="50"></label><div class="h-r2"><label>الوقت<input name="t" type="time" required value="16:00"></label><label>المدة (اختياري)<input name="m" placeholder="مثلاً: 40 د" maxlength="12"></label></div>',f=>{const n=f.n.value.trim();if(!n||!f.t.value)return false;const d=load();(d.plan[dw]=d.plan[dw]||[]).push({id:uid(),n,t:f.t.value,m:f.m.value.trim()});save(d);render()})};
@@ -342,7 +422,7 @@ button,input,textarea{font:inherit;color:inherit}
   setInterval(()=>{if(document.visibilityState!=='visible'||!window.__mayaIn)return;const d=load(),k=dkey();d.mins[k]=(d.mins[k]||0)+1;const ks=Object.keys(d.mins).sort();while(ks.length>30)delete d.mins[ks.shift()];save(d);if(vis)rStats()},60000);
   let clk=null;
   function show(on){vis=on;$('mhome').style.display=on?'block':'none';$('mhNav').style.display=on?'flex':'none';$('mhomeB').style.display=on?'none':'flex';
-    if(on){window.__mayaIn=true;theme();streak();selDay=0;render();tick();clearInterval(clk);clk=setInterval(tick,1000);document.querySelector('#mhome main').scrollTop=0}else{clearInterval(clk);close()}}
+    if(on){window.__mayaIn=true;theme();streak();selDay=0;render();if(greeted)talk();else hello();tick();clearInterval(clk);clk=setInterval(tick,1000);document.querySelector('#mhome main').scrollTop=0}else{clearInterval(clk);close();if('speechSynthesis' in window&&voice)speechSynthesis.cancel()}}
   window.mayaHome=show;
 })();
 </script>
@@ -709,7 +789,7 @@ html{scroll-padding-top:calc(var(--hh,120px) + 8px)}
 <script src="platform.js?v=7"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">await window.mayaReady;await import('./app.js?v=17');</script>
+<script type="module">await window.mayaReady;await import('./app.js?v=18');</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
