@@ -174,6 +174,7 @@
     $('mayaWho') && ($('mayaWho').textContent = u.email || '');
     await pull();
     gateUI(false);
+    window.mayaHome && window.mayaHome(true);
     ready();
   }
   document.addEventListener('DOMContentLoaded', async () => {

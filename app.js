@@ -1260,7 +1260,7 @@ renderer.setAnimationLoop(()=>{
   if(tween){tween.t=Math.min(1,tween.t+(reduce?1:0.05));const k=tween.t<.5?2*tween.t*tween.t:1-((-2*tween.t+2)**2)/2;cam.position.lerpVectors(tween.from,tween.to,k);if(tween.t>=1)tween=null}
   ctl.update();renderer.render(scene,cam);layout(W,H);
 });
-const fromHash=()=>{const h=location.hash.slice(1);if(h==='sources')srcMode();else if(h==='notebook')nbMode();else if(h==='stickers')stickerMode();else if(M[h])openLab(builtinTopic(h));};
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='sources')srcMode();else if(h==='notebook')nbMode();else if(h==='stickers')stickerMode();else if(M[h])openLab(builtinTopic(h));else if(h==='lab'||!h)home();};
 addEventListener('hashchange',fromHash);
 if(location.hash.slice(1)==='sources'){home();srcMode()}else if(location.hash.slice(1)==='notebook'){home();nbMode()}else if(location.hash.slice(1)==='stickers'){home();stickerMode()}else if(M[location.hash.slice(1)])fromHash();else home();
 }
