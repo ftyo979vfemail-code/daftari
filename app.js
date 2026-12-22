@@ -439,10 +439,12 @@ async function addYT(web){
   if(!web){const t=($('ytT').value||'').trim();if(!t){web=true}else{
     const segs=parseTr(t);addSource({name:name||'فيديو يوتيوب',kind:'yt',vid:id,pages:segs.length?segs:[{p:0,text:t}]});return}}
   const ex=SRC.sources.find(y=>y.vid===id);if(ex){srcPanel(`«${ex.name}» موجود بمصادرج. فتحته بالمربع.`);vOpen(ex,0);return}
-  const x={name:name||'فيديو يوتيوب',kind:'yt',vid:id,pages:[{p:0,ph:1,text:'فيديو يوتيوب: '+name}]};
+  let oe=null;try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(r.ok)oe=await r.json()}catch(e){}
+  const ttl=oe&&oe.title?String(oe.title).slice(0,90):'',ch=oe&&oe.author_name?String(oe.author_name).slice(0,60):'';
+  const x={name:name||ttl||'فيديو يوتيوب',kind:'yt',vid:id,channel:ch,pages:[{p:0,ph:1,text:'فيديو يوتيوب: '+(ttl||name)+(ch?' · '+ch:'')}]};
   addSource(x,true);srcPanel(`انضاف الفيديو ✓. شغّليه واضغطي «مايا تسمع» حتى تتعلّمه مايا.`);vOpen(x,0);
   try{const s=await getSample();if(!s)return;const lim=s.limits?await s.limits():{};if(!lim.webSearch)return;
-    const res=await s(`A student added this YouTube video to her study sources: https://www.youtube.com/watch?v=${id} . Search the web for this exact video (title, channel, description, chapters, and any published summary or transcript excerpts). Then write, in clear Modern Standard Arabic, a study summary of what the video teaches: first line "العنوان: <video title>", then the main ideas as bullet lines starting with "- ", key terms, and any examples. Only describe what your sources say about this video; if you cannot find it, write exactly: لم أجد معلومات عن هذا الفيديو.`,{webSearch:true,modelTier:'default'});
+    const res=await s(`A student added this YouTube video to her study sources: https://www.youtube.com/watch?v=${id}${ttl?` titled "${ttl}"`:''}${ch?` from the channel "${ch}"`:''}. Search the web for this exact video (title, channel, description, chapters, and any published summary or transcript excerpts). Then write, in clear Modern Standard Arabic, a study summary of what the video teaches: first line "العنوان: <video title>", then the main ideas as bullet lines starting with "- ", key terms, and any examples. Only describe what your sources say about this video; if you cannot find it, write exactly: لم أجد معلومات عن هذا الفيديو.`,{webSearch:true,modelTier:'default'});
     const tx=(res.text||'').trim();if(!tx||/لم أجد معلومات/.test(tx))return;
     const tl=(tx.match(/العنوان:\s*(.+)/)||[])[1];if(!SRC.sources.includes(x))return;
     if(!name&&tl)x.name=tl.slice(0,60);x.webNote=tx;x.links=(res.sources||[]).filter(z=>/^https:\/\//.test(z.url)).slice(0,6);srcSave();srcPanel(`مايا لگت معلومات عن «${x.name}» وضافتها.`);if(vCur===x)vOpen(x,0);autoBrief(x);
