@@ -74,142 +74,168 @@ button,input,textarea{font:inherit;color:inherit}
 <button class="gsw" id="gSw" type="button">ما عندي حساب: سوّي حساب جديد</button>
 <div id="gMsg" role="status"></div></form></div>
 <style>
-#mhome{--bg:#0E0B13;--card:#18131F;--soft:#251C30;--line:#2B2435;--line2:#5B4A72;--ink:#F7F2FA;--ink2:#E6DFEE;--mute:#ADA3BA;--acc:#D3BFF5;--pri:#C4ADEE;--onpri:#21172E;--pink:#F4B8D0;--onpink:#2A1630;--track:#2B2435;--shc:rgba(0,0,0,.5);--glow:rgba(196,173,238,.22)}
-#mhome[data-theme="light"]{--bg:#FBF6FB;--card:#FFFFFF;--soft:#F5EDFB;--line:#ECE1F2;--line2:#CDB9E8;--ink:#2A2233;--ink2:#3A3145;--mute:#7C7188;--acc:#8A5DC8;--pri:#BFA6EC;--track:#F1E8F7;--shc:rgba(120,80,150,.16);--glow:rgba(191,166,236,.4)}
-#mhome{position:fixed;inset:0;z-index:2147483400;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic','Readex Pro',system-ui,sans-serif}
-#mhome [hidden]{display:none!important}#mhome *{box-sizing:border-box}
-#mhome button,#mhome input,#mhome select{font-family:inherit}
-#mhome .h-hd,#mhome h1,#mhome h2{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
-#mhome .h-wrap{max-width:1120px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));display:grid;gap:18px}
-@media(min-width:900px){#mhome .h-wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;padding-inline:32px}#mhome .h-full{grid-column:1/-1}}
-#mhome .h-col{display:flex;flex-direction:column;gap:18px;min-width:0}
-#mhome .h-top{display:flex;align-items:center;gap:14px}
-#mhome .h-ava{width:62px;height:62px;border-radius:20px;background:var(--soft);border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
+#mhome{--bg:#0E0B13;--card:#17121E;--card2:#1D1726;--soft:#251C30;--line:#2A2334;--ink:#F7F2FA;--ink2:#E6DFEE;--mute:#A79DB4;--acc:#D3BFF5;--pri:#C4ADEE;--onpri:#21172E;--pink:#F4B8D0;--onpink:#2A1630;--track:#2B2435;--shc:rgba(0,0,0,.55);--glow:rgba(196,173,238,.2)}
+#mhome[data-theme="light"]{--bg:#FBF6FB;--card:#FFFFFF;--card2:#FCF8FD;--soft:#F5EDFB;--line:#ECE1F2;--ink:#2A2233;--ink2:#3A3145;--mute:#7C7188;--acc:#8A5DC8;--pri:#BFA6EC;--track:#F1E8F7;--shc:rgba(120,80,150,.18);--glow:rgba(191,166,236,.35)}
+#mhome{position:fixed;inset:0;z-index:2147483400;display:none;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic','Readex Pro',system-ui,sans-serif;overflow:hidden}
+#mhome [hidden]{display:none!important}
+#mhome *{box-sizing:border-box}
+#mhome button,#mhome input{font-family:inherit;letter-spacing:0}
+#mhome h1,#mhome h2,#mhome .h-hd{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;letter-spacing:0;margin:0}
+#mhome svg.h-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#mhome .h-app{height:100%;display:grid;grid-template-columns:1fr}
+@media(min-width:1000px){#mhome .h-app{grid-template-columns:232px minmax(0,1fr)}}
+#mhome aside{display:none;flex-direction:column;gap:6px;padding:22px 14px max(18px,env(safe-area-inset-bottom));background:var(--card);border-left:1px solid var(--line)}
+@media(min-width:1000px){#mhome aside{display:flex}}
+#mhome .h-brand{display:flex;align-items:center;gap:10px;padding:0 6px 18px}
+#mhome .h-brand .h-av{width:44px;height:44px;border-radius:14px;background:var(--soft);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+#mhome .h-brand b{display:block;font-family:'Readex Pro',sans-serif;font-size:18px}#mhome .h-brand small{font-size:11.5px;color:var(--mute)}
+#mhome aside nav button{width:100%;display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:13px;border:0;background:none;color:var(--ink2);font-size:14.5px;cursor:pointer;text-align:right}
+#mhome aside nav button:hover{background:var(--soft)}
+#mhome aside nav button.h-on{background:var(--pri);color:var(--onpri);font-weight:700}
+#mhome .h-str{margin-top:auto;padding:14px;border-radius:16px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+#mhome .h-str b{font-size:13.5px}#mhome .h-str small{font-size:12px;color:var(--mute);line-height:1.6}
+#mhome .h-bars{display:flex;gap:4px}#mhome .h-bars i{flex:1;height:8px;border-radius:4px;background:var(--track)}#mhome .h-bars i.h-on{background:var(--pink)}
+#mhome .h-out{height:42px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);font-size:13.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+#mhome main{min-width:0;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+#mhome header{display:flex;align-items:center;gap:14px;padding:max(18px,env(safe-area-inset-top)) clamp(16px,2.6vw,30px) 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:2}
+#mhome header .h-av{width:48px;height:48px;border-radius:15px;background:var(--soft);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;flex:none}
+@media(min-width:1000px){#mhome header .h-av{display:none}}
+#mhome .h-hi{flex:1;min-width:0}
 #mhome .h-hi small{display:block;font-size:13px;color:var(--mute)}
-#mhome .h-hi h1{margin:0;font-size:clamp(21px,2.6vw,28px);line-height:1.35;font-weight:700;cursor:pointer}
-#mhome .h-clock{margin-inline-start:auto;text-align:left;line-height:1.15}
-#mhome .h-clock b{font-family:'Readex Pro',sans-serif;font-size:clamp(26px,3.6vw,40px);font-weight:700;direction:ltr;display:block;font-variant-numeric:tabular-nums}
-#mhome .h-clock b i{font-style:normal;font-size:.5em;color:var(--mute);margin-inline-start:4px}
-#mhome .h-clock span{font-size:12.5px;color:var(--mute)}
-#mhome .h-ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink2);display:grid;place-items:center;cursor:pointer;flex:none}
-#mhome svg.h-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#mhome .h-ask{display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;min-height:58px;border-radius:18px;background:var(--pri);color:var(--onpri);box-shadow:0 10px 24px var(--glow)}
-#mhome .h-ask input{flex:1;min-width:0;border:0;background:none;color:var(--onpri);font-size:15.5px;font-weight:600;outline:none}
-#mhome .h-ask input::placeholder{color:var(--onpri);opacity:.75}
-#mhome .h-ask button{height:42px;padding:0 16px;border-radius:13px;border:0;background:var(--onpri);color:#fff;font-weight:700;cursor:pointer}
-#mhome .h-tip{position:relative;border-radius:22px;padding:16px 16px 16px 14px;background:linear-gradient(135deg,var(--soft),var(--card));border:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;overflow:hidden}
-#mhome .h-tip .h-t{flex:1;display:flex;flex-direction:column;gap:8px}
-#mhome .h-tip .h-k{font-size:13px;font-weight:700;color:var(--acc)}
-#mhome .h-tip p{margin:0;font-size:14.5px;line-height:1.75}
+#mhome .h-hi h1{font-size:clamp(20px,2.4vw,27px);font-weight:700;line-height:1.35;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mhome .h-clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;padding:6px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+#mhome .h-clock b{font-family:'Readex Pro',sans-serif;font-size:clamp(22px,2.6vw,30px);font-weight:700;direction:ltr;font-variant-numeric:tabular-nums}
+#mhome .h-clock b i{font-style:normal;font-size:.5em;color:var(--mute);margin-left:4px}
+#mhome .h-clock span{font-size:11.5px;color:var(--mute)}
+#mhome .h-ib{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink2);display:grid;place-items:center;cursor:pointer;flex:none}
+#mhome .h-body{flex:1;display:grid;gap:20px;padding:22px clamp(16px,2.6vw,30px) calc(110px + env(safe-area-inset-bottom))}
+@media(min-width:1000px){#mhome .h-body{grid-template-columns:minmax(0,1fr) 360px;padding-bottom:30px;align-items:start}}
+@media(min-width:700px) and (max-width:999px){#mhome .h-side{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}#mhome .h-side>.h-pn:last-child{grid-column:1/-1}}
+#mhome .h-col,#mhome .h-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+#mhome .h-hero{position:relative;border-radius:26px;padding:22px 24px;background:radial-gradient(90% 120% at 0% 0%,rgba(244,184,208,.16),transparent 60%),linear-gradient(120deg,var(--soft),var(--card) 75%);border:1px solid var(--line);display:flex;gap:20px;align-items:center;overflow:hidden;min-height:200px}
+#mhome .h-hero .h-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+#mhome .h-hero .h-k{font-size:13px;font-weight:700;color:var(--acc)}
+#mhome .h-hero p{margin:0;font-family:'Readex Pro',sans-serif;font-size:clamp(16px,1.9vw,20px);font-weight:500;line-height:1.6}
+#mhome .h-mas{width:clamp(96px,11vw,140px);flex:none;align-self:flex-end;margin-bottom:-40px}
+#mhome .h-mas svg{display:block;width:100%;height:auto}
 #mhome .h-row{display:flex;gap:8px;flex-wrap:wrap}
-#mhome .h-bp{height:40px;padding:0 15px;border-radius:12px;border:0;background:var(--pink);color:var(--onpink);font-size:13.5px;font-weight:700;cursor:pointer}
-#mhome .h-bg{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--mute);font-size:13.5px;cursor:pointer}
-#mhome .h-next{background:var(--card);border-radius:22px;padding:16px;display:flex;align-items:center;gap:16px;box-shadow:0 8px 24px var(--glow);border:1px solid var(--line)}
-#mhome .h-ring{position:relative;width:88px;height:88px;flex:none;cursor:pointer}
+#mhome .h-bp{height:42px;padding:0 16px;border-radius:13px;border:0;background:var(--pink);color:var(--onpink);font-size:14px;font-weight:700;cursor:pointer}
+#mhome .h-bg{height:42px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:14px;cursor:pointer}
+#mhome .h-ask{display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;height:54px;border-radius:17px;background:var(--pri);color:var(--onpri);box-shadow:0 12px 26px var(--glow);max-width:620px;width:100%}
+#mhome .h-ask input{flex:1;min-width:0;border:0;background:none;color:var(--onpri);font-size:15px;font-weight:600;outline:none}
+#mhome .h-ask input::placeholder{color:var(--onpri);opacity:.72}
+#mhome .h-ask button{height:42px;padding:0 16px;border-radius:13px;border:0;background:var(--onpri);color:#fff;font-weight:700;cursor:pointer}
+#mhome .h-next{background:var(--card);border-radius:22px;padding:16px 18px;display:flex;align-items:center;gap:18px;border:1px solid var(--line)}
+#mhome .h-ring{position:relative;width:86px;height:86px;flex:none;cursor:pointer}
 #mhome .h-ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#mhome .h-ring b{font-size:20px}#mhome .h-ring small{font-size:10px;color:var(--mute)}
-#mhome .h-cd{display:flex;gap:6px;margin-top:4px;direction:rtl}
-#mhome .h-cd span{min-width:52px;padding:6px 4px;border-radius:12px;background:var(--soft);text-align:center;font-size:11px;color:var(--mute)}
-#mhome .h-cd span b{display:block;font-family:'Readex Pro',sans-serif;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
-#mhome .h-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#mhome .h-stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:4px}
-#mhome .h-stats small{font-size:11.5px;color:var(--mute)}#mhome .h-stats b{font-size:21px;font-family:'Readex Pro',sans-serif}
-#mhome .h-sec{display:flex;flex-direction:column;gap:10px}
+#mhome .h-ring b{font-size:19px}#mhome .h-ring small{font-size:10px;color:var(--mute)}
+#mhome .h-cd{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+#mhome .h-cd span{min-width:58px;padding:6px 4px;border-radius:12px;background:var(--soft);text-align:center;font-size:11px;color:var(--mute)}
+#mhome .h-cd span b{display:block;font-family:'Readex Pro',sans-serif;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+#mhome .h-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:560px){#mhome .h-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#mhome .h-stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+#mhome .h-stats small{font-size:12px;color:var(--mute)}#mhome .h-stats b{font-size:23px;font-family:'Readex Pro',sans-serif}
 #mhome .h-sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#mhome .h-sh h2{margin:0;font-size:16.5px;font-weight:700}
-#mhome .h-add{height:34px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:13px;font-weight:600;cursor:pointer}
-#mhome .h-ex{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-#mhome .h-dt{width:54px;height:58px;flex:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--onpink)}
-#mhome .h-dt b{font-size:20px;line-height:1.1;font-family:'Readex Pro',sans-serif}#mhome .h-dt small{font-size:10.5px}
-#mhome .h-exb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-#mhome .h-exb .h-l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
-#mhome .h-exb .h-l1 b{font-size:14.5px}
+#mhome .h-sh h2{font-size:17px;font-weight:700}
+#mhome .h-sh span{font-size:12.5px;color:var(--mute);margin-inline-start:auto}
+#mhome .h-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:560px){#mhome .h-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#mhome .h-cov{display:flex;flex-direction:column;gap:6px;border:0;background:none;color:var(--ink);cursor:pointer;padding:0;text-align:right}
+#mhome .h-bk{position:relative;display:block;width:100%;aspect-ratio:3/3.6;max-height:180px;border-radius:6px 16px 16px 6px;box-shadow:0 16px 26px -12px var(--shc),inset -3px 0 0 rgba(255,255,255,.16);transition:transform .2s}
+#mhome .h-bk::before{content:"";position:absolute;inset:7px 18px 7px 7px;border:1.5px dashed rgba(255,255,255,.4);border-radius:3px 10px 10px 3px}
+#mhome .h-bk::after{content:"";position:absolute;top:0;bottom:0;right:0;width:12px;background:linear-gradient(to left,rgba(0,0,0,.24),rgba(0,0,0,.05));border-radius:0 16px 16px 0}
+#mhome .h-cov:hover .h-bk,#mhome .h-cov:focus-visible .h-bk{transform:translateY(-4px) rotate(-1deg)}
+#mhome .h-lb{position:absolute;top:24px;left:16px;right:24px;padding:8px 6px;background:#FBF7F1;border-radius:7px;color:#2A2233;font-family:'Readex Pro',sans-serif;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+#mhome .h-lb svg.h-i{width:15px;height:15px}
+#mhome .h-cov b{font-size:14.5px}#mhome .h-cov small{font-size:12px;color:var(--mute);line-height:1.6}
+#mhome .h-recent{display:flex;gap:8px;flex-wrap:wrap}
+#mhome .h-recent button{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mhome .h-pn{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+#mhome .h-add{height:34px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:13px;font-weight:700;cursor:pointer;flex:none}
+#mhome .h-list{display:flex;flex-direction:column;gap:10px}
+#mhome .h-ex{display:flex;gap:12px;align-items:center}
+#mhome .h-dt{width:50px;height:54px;flex:none;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--onpink)}
+#mhome .h-dt b{font-size:19px;line-height:1.1;font-family:'Readex Pro',sans-serif}#mhome .h-dt small{font-size:10px}
+#mhome .h-exb{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+#mhome .h-l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#mhome .h-l1 b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mhome .h-pill{font-size:11.5px;padding:2px 9px;border-radius:8px;background:var(--soft);color:var(--acc);white-space:nowrap}
 #mhome .h-exb small{font-size:12px;color:var(--mute)}
-#mhome .h-bar{height:7px;border-radius:4px;background:var(--track);overflow:hidden}#mhome .h-bar i{display:block;height:100%;border-radius:4px}
-#mhome .h-x{width:30px;height:30px;border-radius:9px;border:0;background:none;color:var(--mute);cursor:pointer;flex:none;font-size:18px;line-height:1}
-#mhome .h-empty{padding:16px;border-radius:16px;border:1.5px dashed var(--line);color:var(--mute);font-size:13.5px;text-align:center;line-height:1.7}
-#mhome .h-tk{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:54px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-#mhome .h-tk button.h-c{width:26px;height:26px;border-radius:8px;border:2px solid var(--pri);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
-#mhome .h-tk.h-on button.h-c{background:var(--pri)}#mhome .h-tk button.h-c svg{width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;opacity:0}#mhome .h-tk.h-on button.h-c svg{opacity:1}
+#mhome .h-bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}#mhome .h-bar i{display:block;height:100%;border-radius:3px}
+#mhome .h-x{width:30px;height:30px;border-radius:9px;border:0;background:none;color:var(--mute);cursor:pointer;flex:none;font-size:19px;line-height:1;opacity:.7}
+#mhome .h-empty{padding:14px;border-radius:14px;background:var(--card2);border:1.5px dashed var(--line);color:var(--mute);font-size:13.5px;text-align:center;line-height:1.7}
+#mhome .h-tk{display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 2px}
+#mhome .h-tk+.h-tk{border-top:1px solid var(--line);padding-top:10px}
+#mhome .h-c{width:26px;height:26px;border-radius:8px;border:2px solid var(--pri);background:transparent;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+#mhome .h-tk.h-on .h-c{background:var(--pri)}#mhome .h-c svg{width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;opacity:0}#mhome .h-tk.h-on .h-c svg{opacity:1}
 #mhome .h-tk span{flex:1;font-size:14.5px;font-weight:600;min-width:0;overflow-wrap:anywhere}#mhome .h-tk.h-on span{text-decoration:line-through;color:var(--mute)}
-#mhome .h-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-#mhome .h-wk button{height:62px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
-#mhome .h-wk button small{font-size:10.5px}#mhome .h-wk button b{font-size:16px;font-family:'Readex Pro',sans-serif}
+#mhome .h-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#mhome .h-wk button{height:58px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
+#mhome .h-wk button small{font-size:10px;white-space:nowrap}#mhome .h-wk button b{font-size:15px;font-family:'Readex Pro',sans-serif}
 #mhome .h-wk button i{width:5px;height:5px;border-radius:3px;background:transparent}
 #mhome .h-wk button.h-on{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
 #mhome .h-wk button.h-has i{background:var(--pink)}
-#mhome .h-sl{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px}
-#mhome .h-sl>div{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}#mhome .h-sl>div:last-child{border-bottom:0}
-#mhome .h-sl .h-tm{width:52px;font-size:13px;font-weight:700;color:var(--acc);direction:ltr;text-align:right}
-#mhome .h-sl .h-cl{width:4px;height:30px;border-radius:2px;background:var(--pink)}
-#mhome .h-sl .h-nm{flex:1;min-width:0;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}#mhome .h-sl .h-mn{font-size:12px;color:var(--mute)}
-#mhome .h-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-#mhome .h-tools button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:13px;font-weight:600}
-#mhome .h-tools span.h-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center}
-#mhome .h-recent{display:flex;gap:8px;flex-wrap:wrap}
-#mhome .h-recent button{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13.5px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mhome .h-sl>div{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}#mhome .h-sl>div:last-child{border-bottom:0}
+#mhome .h-tm{width:48px;font-size:13px;font-weight:700;color:var(--acc);direction:ltr;text-align:right}
+#mhome .h-cl{width:4px;height:28px;border-radius:2px;background:var(--pink)}
+#mhome .h-nm{flex:1;min-width:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}#mhome .h-mn{font-size:12px;color:var(--mute)}
 #mhNav{position:fixed;left:0;right:0;bottom:0;z-index:2147483410;display:none;justify-content:center;padding:0 10px env(safe-area-inset-bottom);pointer-events:none}
-#mhNav nav{pointer-events:auto;width:min(640px,100%);height:76px;margin-bottom:10px;background:var(--card,#18131F);border:1px solid var(--line,#2B2435);border-radius:24px;box-shadow:0 -6px 28px rgba(0,0,0,.45);display:flex;justify-content:space-around;align-items:center;padding:0 6px}
-#mhNav button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px;min-height:54px;justify-content:center;border:0;background:none;color:var(--mute,#ADA3BA);font-size:11.5px;cursor:pointer;border-radius:14px;font-family:inherit}
+@media(min-width:1000px){#mhNav{display:none!important}}
+#mhNav nav{pointer-events:auto;width:min(620px,100%);height:74px;margin-bottom:10px;background:var(--card,#17121E);border:1px solid var(--line,#2A2334);border-radius:24px;box-shadow:0 -6px 28px rgba(0,0,0,.4);display:flex;justify-content:space-around;align-items:center;padding:0 6px}
+#mhNav button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px;min-height:54px;justify-content:center;border:0;background:none;color:var(--mute,#A79DB4);font-size:11.5px;cursor:pointer;border-radius:14px;font-family:inherit}
 #mhNav button.h-on{color:var(--acc,#D3BFF5);font-weight:700}
-#mhNav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#mhNav svg.h-i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 #mhSheet{position:fixed;inset:0;z-index:2147483450;display:none;align-items:flex-end;justify-content:center;background:rgba(8,6,12,.55);padding:12px}
-#mhSheet form{width:min(480px,100%);background:var(--card,#18131F);color:var(--ink,#F7F2FA);border:1px solid var(--line,#2B2435);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px;margin-bottom:env(safe-area-inset-bottom);font-family:'IBM Plex Sans Arabic',sans-serif}
+#mhSheet form{width:min(480px,100%);background:var(--card,#17121E);color:var(--ink,#F7F2FA);border:1px solid var(--line,#2A2334);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px;margin-bottom:env(safe-area-inset-bottom);font-family:'IBM Plex Sans Arabic',sans-serif}
 @media(min-width:700px){#mhSheet{align-items:center}}
 #mhSheet h3{margin:0 0 4px;font-size:18px;font-family:'Readex Pro',sans-serif}
-#mhSheet label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute,#ADA3BA)}
-#mhSheet input{height:48px;border-radius:14px;border:1px solid var(--line,#2B2435);background:var(--bg,#0E0B13);color:var(--ink,#F7F2FA);padding:0 12px;font-size:16px;font-family:inherit}
+#mhSheet label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute,#A79DB4)}
+#mhSheet input{height:48px;border-radius:14px;border:1px solid var(--line,#2A2334);background:var(--bg,#0E0B13);color:var(--ink,#F7F2FA);padding:0 12px;font-size:16px;font-family:inherit}
 #mhSheet .h-r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #mhSheet .h-act{display:flex;gap:8px;margin-top:6px}#mhSheet .h-act button{flex:1;height:48px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
-#mhSheet .h-ok{border:0;background:var(--pink,#F4B8D0);color:#2A1630}#mhSheet .h-no{border:1px solid var(--line,#2B2435);background:none;color:var(--ink,#F7F2FA)}
+#mhSheet .h-ok{border:0;background:var(--pink,#F4B8D0);color:#2A1630}#mhSheet .h-no{border:1px solid var(--line,#2A2334);background:none;color:var(--ink,#F7F2FA)}
 #mhomeB{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;z-index:2147483300;display:none;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:14px;border:1px solid #3A3145;background:rgba(23,19,30,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#F6F2FA;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 10px 26px -12px rgba(0,0,0,.7)}
 #mhomeB svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<div id="mhome" role="main" aria-label="الرئيسية" data-theme="dark"><div class="h-wrap">
-  <div class="h-col">
-    <div class="h-top">
-      <div class="h-ava"><img src="icon-192.png" alt="" width="62" height="62" style="display:block;width:100%;height:100%"></div>
-      <div class="h-hi"><small id="mhGreet">أهلاً</small><h1 id="mhName" title="غيّري اسمج">أهلاً بيج 🌸</h1></div>
-      <div class="h-clock"><b id="mhClock">--:--</b><span id="mhDate"></span></div>
-    </div>
-    <div class="h-row" style="justify-content:flex-end;margin-top:-6px">
-      <button class="h-ib" id="mhTheme" type="button" aria-label="الوضع"><svg class="h-i" viewBox="0 0 24 24"><path id="mhThemeP" d=""/></svg></button>
-      <button class="h-ib" type="button" aria-label="خروج" title="خروج" onclick="mayaSignOut()"><svg class="h-i" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/></svg></button>
-    </div>
-    <form class="h-ask" id="mhAsk" autocomplete="off"><svg class="h-i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><input id="mhAskQ" placeholder="اسألي مايا أي شي عن دروسك…" enterkeyhint="send"><button type="submit">اسألي</button></form>
-    <div class="h-tip"><div style="width:64px;height:64px;flex:none;align-self:flex-end;margin-bottom:-16px"><img src="icon-192.png" alt="" width="64" height="64" style="display:block;width:100%"></div>
-      <div class="h-t"><div class="h-k">مايا تقترح عليج</div><p id="mhTip"></p><div class="h-row" id="mhTipB"></div></div></div>
-    <div class="h-next" id="mhNext"></div>
-    <div class="h-stats">
-      <div><small>دراسة اليوم</small><b id="mhMin">0</b></div>
-      <div><small>السلسلة</small><b id="mhStreak">1</b></div>
-      <div><small>مصادري</small><b id="mhSrc">0</b></div>
-    </div>
-    <div class="h-sec">
-      <div class="h-sh"><h2>أدواتي</h2></div>
-      <div class="h-tools">
-        <button type="button" data-go="sources"><span class="h-ic" style="background:#3A2233;color:#F4B8D0"><svg class="h-i" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/></svg></span>مصادري</button>
-        <button type="button" data-go="notebook"><span class="h-ic" style="background:#2A2340;color:#C9B6F0"><svg class="h-i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg></span>الدفتر</button>
-        <button type="button" data-go="lab"><span class="h-ic" style="background:#1E3330;color:#8FD3C8"><svg class="h-i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/></svg></span>المختبر 3D</button>
-        <button type="button" data-go="stickers"><span class="h-ic" style="background:#36291A;color:#F2C98A"><svg class="h-i" viewBox="0 0 24 24"><path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8l7-7V6a3 3 0 0 0-3-3h-1M14 21v-4a3 3 0 0 1 3-3h4M9 10h.01M15 10h.01M9 15c1.5 1 4.5 1 6 0"/></svg></span>الملصقات</button>
+<div id="mhome" role="main" aria-label="الرئيسية" data-theme="dark"><div class="h-app">
+<aside>
+  <div class="h-brand"><div class="h-av"><svg viewBox="0 0 120 120" role="img" aria-label="مايا"><defs><linearGradient id="mhHa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B892EC"/><stop offset="1" stop-color="#8457C4"/></linearGradient><radialGradient id="mhFa" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FFF1F5"/><stop offset="1" stop-color="#FFD6E3"/></radialGradient></defs><path d="M22 122c2-24 18-36 38-36s36 12 38 36z" fill="#F4B8D0"/><path d="M44 92c5 6 11 9 16 9s11-3 16-9" fill="none" stroke="#E596B6" stroke-width="3" stroke-linecap="round"/><rect x="53" y="78" width="14" height="12" rx="6" fill="#FFD6E3"/><circle cx="60" cy="56" r="37" fill="url(#mhHa)"/><circle cx="94" cy="24" r="14" fill="#9A6DD6"/><rect x="80" y="19" width="30" height="5" rx="2.5" transform="rotate(-28 95 21)" fill="#FFD86B"/><ellipse cx="60" cy="61" rx="28" ry="27" fill="url(#mhFa)"/><path d="M31 56c1-21 15-31 30-31 17 0 29 11 28 31-7-9-16-13-26-9-6-6-21-4-32 9z" fill="url(#mhHa)"/><ellipse cx="49" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><ellipse cx="71" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><circle cx="50.8" cy="60.8" r="1.7" fill="#fff"/><circle cx="72.8" cy="60.8" r="1.7" fill="#fff"/><ellipse cx="41" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><ellipse cx="79" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><path d="M53 75q7 6 14 0" fill="none" stroke="#2A2233" stroke-width="2.4" stroke-linecap="round"/><path d="M38 33l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFD86B"/></svg></div><div><b>MAYA AI</b><small>منصتك الدراسية</small></div></div>
+  <nav aria-label="الأقسام"><button type="button" data-nav="home" class="h-on"><svg class="h-i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></svg><span>الرئيسية</span></button><button type="button" data-nav="sources" class=""><svg class="h-i" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/></svg><span>مصادري</span></button><button type="button" data-nav="notebook" class=""><svg class="h-i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v18"/></svg><span>الدفتر الذكي</span></button><button type="button" data-nav="lab" class=""><svg class="h-i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/></svg><span>المختبر 3D</span></button><button type="button" data-nav="stickers" class=""><svg class="h-i" viewBox="0 0 24 24"><path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8l7-7V6a3 3 0 0 0-3-3M14 21v-4a3 3 0 0 1 3-3h4"/></svg><span>الملصقات</span></button></nav>
+  <div class="h-str"><b id="mhStrT">السلسلة</b><div class="h-bars" id="mhBars"></div><small id="mhStrS"></small></div>
+  <button class="h-out" type="button" onclick="mayaSignOut()"><svg class="h-i" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/></svg>خروج</button>
+</aside>
+<main>
+  <header>
+    <div class="h-av"><svg viewBox="0 0 120 120" role="img" aria-label="مايا"><defs><linearGradient id="mhHa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B892EC"/><stop offset="1" stop-color="#8457C4"/></linearGradient><radialGradient id="mhFa" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FFF1F5"/><stop offset="1" stop-color="#FFD6E3"/></radialGradient></defs><path d="M22 122c2-24 18-36 38-36s36 12 38 36z" fill="#F4B8D0"/><path d="M44 92c5 6 11 9 16 9s11-3 16-9" fill="none" stroke="#E596B6" stroke-width="3" stroke-linecap="round"/><rect x="53" y="78" width="14" height="12" rx="6" fill="#FFD6E3"/><circle cx="60" cy="56" r="37" fill="url(#mhHa)"/><circle cx="94" cy="24" r="14" fill="#9A6DD6"/><rect x="80" y="19" width="30" height="5" rx="2.5" transform="rotate(-28 95 21)" fill="#FFD86B"/><ellipse cx="60" cy="61" rx="28" ry="27" fill="url(#mhFa)"/><path d="M31 56c1-21 15-31 30-31 17 0 29 11 28 31-7-9-16-13-26-9-6-6-21-4-32 9z" fill="url(#mhHa)"/><ellipse cx="49" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><ellipse cx="71" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><circle cx="50.8" cy="60.8" r="1.7" fill="#fff"/><circle cx="72.8" cy="60.8" r="1.7" fill="#fff"/><ellipse cx="41" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><ellipse cx="79" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><path d="M53 75q7 6 14 0" fill="none" stroke="#2A2233" stroke-width="2.4" stroke-linecap="round"/><path d="M38 33l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFD86B"/></svg></div>
+    <div class="h-hi"><small id="mhDate"></small><h1 id="mhName" title="غيّري اسمج">أهلاً بيج 🌸</h1></div>
+    <div class="h-clock"><b id="mhClock">--:--</b><span id="mhGreet"></span></div>
+    <button class="h-ib" id="mhTheme" type="button" aria-label="الوضع"><svg class="h-i" viewBox="0 0 24 24"><path id="mhThemeP" d=""/></svg></button>
+  </header>
+  <div class="h-body">
+    <div class="h-col">
+      <div class="h-hero"><div class="h-t"><div class="h-k">مايا · مساعدتج الدراسية</div><p id="mhTip"></p><div class="h-row" id="mhTipB"></div>
+        <form class="h-ask" id="mhAsk" autocomplete="off"><svg class="h-i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><input id="mhAskQ" placeholder="اسألي مايا أي شي عن دروسج…" enterkeyhint="send"><button type="submit">اسألي</button></form></div>
+        <div class="h-mas"><svg viewBox="0 0 120 120" role="img" aria-label="مايا"><defs><linearGradient id="mhHb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B892EC"/><stop offset="1" stop-color="#8457C4"/></linearGradient><radialGradient id="mhFb" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FFF1F5"/><stop offset="1" stop-color="#FFD6E3"/></radialGradient></defs><path d="M22 122c2-24 18-36 38-36s36 12 38 36z" fill="#F4B8D0"/><path d="M44 92c5 6 11 9 16 9s11-3 16-9" fill="none" stroke="#E596B6" stroke-width="3" stroke-linecap="round"/><rect x="53" y="78" width="14" height="12" rx="6" fill="#FFD6E3"/><circle cx="60" cy="56" r="37" fill="url(#mhHb)"/><circle cx="94" cy="24" r="14" fill="#9A6DD6"/><rect x="80" y="19" width="30" height="5" rx="2.5" transform="rotate(-28 95 21)" fill="#FFD86B"/><ellipse cx="60" cy="61" rx="28" ry="27" fill="url(#mhFb)"/><path d="M31 56c1-21 15-31 30-31 17 0 29 11 28 31-7-9-16-13-26-9-6-6-21-4-32 9z" fill="url(#mhHb)"/><ellipse cx="49" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><ellipse cx="71" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><circle cx="50.8" cy="60.8" r="1.7" fill="#fff"/><circle cx="72.8" cy="60.8" r="1.7" fill="#fff"/><ellipse cx="41" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><ellipse cx="79" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><path d="M53 75q7 6 14 0" fill="none" stroke="#2A2233" stroke-width="2.4" stroke-linecap="round"/><path d="M38 33l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFD86B"/></svg></div></div>
+      <div class="h-next" id="mhNext"></div>
+      <div class="h-stats">
+        <div><small>دراسة اليوم</small><b id="mhMin">0</b></div>
+        <div><small>السلسلة</small><b id="mhStreak">1</b></div>
+        <div><small>مصادري</small><b id="mhSrc">0</b></div>
+        <div><small>مهام اليوم</small><b id="mhTk">0</b></div>
       </div>
+      <div class="h-sh"><h2>أدواتي</h2></div>
+      <div class="h-tools"><button type="button" class="h-cov" data-go="sources"><span class="h-bk" style="background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.24),transparent 55%),radial-gradient(rgba(255,255,255,.32) 1.3px,transparent 1.8px) 0 0/12px 12px,#E9A4C1"><span class="h-lb"><svg class="h-i" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/></svg>مصادري</span></span><b>مصادري</b><small>محاضراتك وفيديوهاتك، ومايا تجاوب منها</small></button><button type="button" class="h-cov" data-go="notebook"><span class="h-bk" style="background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.24),transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px 14px),#9568C7"><span class="h-lb"><svg class="h-i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v18"/></svg>الدفتر الذكي</span></span><b>الدفتر الذكي</b><small>اكتبي وارسمي ومايا تشرح</small></button><button type="button" class="h-cov" data-go="lab"><span class="h-bk" style="background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.24),transparent 55%),linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px) 0 0/14px 14px,#5FA89C"><span class="h-lb"><svg class="h-i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/></svg>المختبر 3D</span></span><b>المختبر 3D</b><small>قلب، رئة، دماغ، كلية وهضمي</small></button><button type="button" class="h-cov" data-go="stickers"><span class="h-bk" style="background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.24),transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.16) 0 6px,transparent 6px 14px),#D9A35C"><span class="h-lb"><svg class="h-i" viewBox="0 0 24 24"><path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8l7-7V6a3 3 0 0 0-3-3M14 21v-4a3 3 0 0 1 3-3h4"/></svg>الملصقات</span></span><b>الملصقات</b><small>ملصقات حلوة لدفترج</small></button></div>
+      <div id="mhRecS" hidden style="display:flex;flex-direction:column;gap:10px"><div class="h-sh"><h2>كمّلي من وين ما وقفتي</h2></div><div class="h-recent" id="mhRec"></div></div>
     </div>
-    <div class="h-sec" id="mhRecS" hidden><div class="h-sh"><h2>كمّلي من وين ما وقفتي</h2></div><div class="h-recent" id="mhRec"></div></div>
+    <div class="h-side">
+      <div class="h-pn"><div class="h-sh"><h2>الامتحانات القادمة</h2><button class="h-add" type="button" id="mhAddEx">+ امتحان</button></div><div id="mhExams" class="h-list"></div></div>
+      <div class="h-pn"><div class="h-sh"><h2>مهام اليوم</h2><span id="mhDone"></span><button class="h-add" type="button" id="mhAddTk">+ مهمة</button></div><div id="mhTasks" class="h-list"></div></div>
+      <div class="h-pn"><div class="h-sh"><h2>الجدول الدراسي</h2><span id="mhDay"></span><button class="h-add" type="button" id="mhAddSl">+ موعد</button></div><div class="h-wk" id="mhWeek"></div><div class="h-sl" id="mhSlots"></div></div>
+    </div>
   </div>
-  <div class="h-col">
-    <div class="h-sec"><div class="h-sh"><h2>الامتحانات القادمة</h2><button class="h-add" type="button" id="mhAddEx">+ امتحان</button></div><div id="mhExams" class="h-sec"></div></div>
-    <div class="h-sec"><div class="h-sh"><h2>مهام اليوم</h2><span style="font-size:12.5px;color:var(--mute)" id="mhDone"></span><button class="h-add" type="button" id="mhAddTk">+ مهمة</button></div><div id="mhTasks" class="h-sec"></div></div>
-    <div class="h-sec"><div class="h-sh"><h2>الجدول الدراسي</h2><span style="font-size:12.5px;color:var(--mute)" id="mhDay"></span><button class="h-add" type="button" id="mhAddSl">+ موعد</button></div><div class="h-wk" id="mhWeek"></div><div class="h-sl" id="mhSlots"></div></div>
-  </div>
-</div></div>
-<div id="mhNav"><nav aria-label="التنقل">
-  <button type="button" class="h-on" data-nav="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>الرئيسية</button>
-  <button type="button" data-nav="notebook"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v18"/></svg>الدفتر</button>
-  <button type="button" data-nav="sources"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 5l3.5-1 3 15.5-3.5 1z"/></svg>مصادري</button>
-  <button type="button" data-nav="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>المختبر</button>
-  <button type="button" data-nav="stickers"><svg viewBox="0 0 24 24"><path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8l7-7V6a3 3 0 0 0-3-3"/><path d="M14 21v-4a3 3 0 0 1 3-3h4"/></svg>الملصقات</button>
-</nav></div>
+</main></div></div>
+<div id="mhNav"><nav aria-label="التنقل"><button type="button" data-nav="home" class="h-on"><svg class="h-i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></svg>الرئيسية</button><button type="button" data-nav="sources" class=""><svg class="h-i" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/></svg>مصادري</button><button type="button" data-nav="notebook" class=""><svg class="h-i" viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 3v18"/></svg>الدفتر</button><button type="button" data-nav="lab" class=""><svg class="h-i" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9"/></svg>المختبر</button><button type="button" data-nav="stickers" class=""><svg class="h-i" viewBox="0 0 24 24"><path d="M14 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h8l7-7V6a3 3 0 0 0-3-3M14 21v-4a3 3 0 0 1 3-3h4"/></svg>الملصقات</button></nav></div>
 <div id="mhSheet"><form id="mhForm" autocomplete="off"></form></div>
 <button id="mhomeB" type="button" aria-label="الرئيسية"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>الرئيسية</button>
 <script>
@@ -237,8 +263,8 @@ button,input,textarea{font:inherit;color:inherit}
   /* clock */
   function tick(){const n=new Date();const h=n.getHours();
     $('mhClock').innerHTML=pad(h%12||12)+':'+pad(n.getMinutes())+'<i>'+(h<12?'ص':'م')+'</i>';
-    $('mhDate').textContent=n.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
-    $('mhGreet').textContent=h<5?'تصبحين على خير':h<12?'صباح الخير ☀️':h<17?'نهارج سعيد':'مساء الخير 🌙';
+    $('mhDate').textContent=n.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const g=h<5?'تصبحين على خير':h<12?'صباح الخير':h<17?'نهارج سعيد':'مساء الخير';$('mhGreet').textContent=n.toLocaleDateString(LOC,{weekday:'long'});const nm=name();$('mhName').textContent=g+(nm?'، '+nm:'')+' 🌸';
     countdown()}
   function name(){const d=load();if(d.name)return d.name;const u=($('mayaWho')&&$('mayaWho').textContent)||'';return (u.split('@')[0]||'').replace(/[._\d-]+/g,' ').trim()}
 
@@ -284,9 +310,9 @@ button,input,textarea{font:inherit;color:inherit}
     else{p='شغل حلو! كل مهام اليوم خالصة ✨ تريدين تراجعين شي من مصادرج؟';b=[['مصادري',()=>go('sources')]]}
     $('mhTip').textContent=p;const bx=$('mhTipB');bx.innerHTML='';b.forEach(([t,f],i)=>{const x=document.createElement('button');x.type='button';x.className=i?'h-bg':'h-bp';x.textContent=t;x.onclick=f;bx.appendChild(x)})}
   function rStats(){const d=load();const m=d.mins[dkey()]||0;$('mhMin').textContent=m<60?m+' د':(m/60).toFixed(1)+' س';$('mhStreak').textContent=(d.streak.n||1)+' '+((d.streak.n||1)>2&&(d.streak.n||1)<11?'أيام':'يوم');
-    const S=J('maya3d:src'),src=(S&&S.sources)||[];$('mhSrc').textContent=src.length;
+    const S=J('maya3d:src'),src=(S&&S.sources)||[];$('mhSrc').textContent=src.length;const T=d.tasks[dkey()]||[];$('mhTk').textContent=T.length?T.filter(t=>t.d).length+'/'+T.length:'0';const sn=d.streak.n||1;$('mhStrT').textContent='السلسلة: '+sn+' '+(sn>2&&sn<11?'أيام':'يوم');$('mhBars').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<Math.min(7,sn)?'h-on':'')+'"></i>').join('');$('mhStrS').textContent=sn>=7?'ممتازة! كمّلي هالسلسلة 💪':'كمّلي كل يوم حتى توصلين '+(sn<7?7:sn+1)+' أيام';
     const rb=$('mhRec');rb.innerHTML='';src.slice(-5).reverse().forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=(x.kind==='yt'?'▶ ':'📄 ')+(x.name||'مصدر');b.onclick=()=>go('sources');rb.appendChild(b)});$('mhRecS').hidden=!src.length}
-  function render(){const n=name();$('mhName').textContent=n?'أهلاً '+n+' 🌸':'أهلاً بيج 🌸';rTip();rNext();rStats();rExams();rTasks();rWeek();rSlots()}
+  function render(){rTip();rNext();rStats();rExams();rTasks();rWeek();rSlots()}
 
   /* sheet */
   function sheet(title,fields,onok){const f=$('mhForm');f.innerHTML=`<h3>${esc(title)}</h3>`+fields+`<div class="h-act"><button class="h-ok" type="submit">حفظ</button><button class="h-no" type="button" id="mhCancel">إلغاء</button></div>`;
@@ -307,7 +333,7 @@ button,input,textarea{font:inherit;color:inherit}
   function ask(q){go('sources');let n=0;const iv=setInterval(()=>{const a=document.getElementById('askQ'),f=document.getElementById('askF');if(a&&f&&a.offsetParent!==null){clearInterval(iv);a.value=q;f.requestSubmit()}else if(++n>40)clearInterval(iv)},150)}
   $('mhAsk').onsubmit=e=>{e.preventDefault();const q=$('mhAskQ').value.trim();if(!q){$('mhAskQ').focus();return}$('mhAskQ').value='';ask(q)};
   document.querySelectorAll('#mhome [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-  document.querySelectorAll('#mhNav [data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));
+  document.querySelectorAll('#mhNav [data-nav],#mhome aside [data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));
   $('mhomeB').onclick=()=>show(true);
 
   /* streak + study time */
@@ -315,7 +341,7 @@ button,input,textarea{font:inherit;color:inherit}
   setInterval(()=>{if(document.visibilityState!=='visible'||!window.__mayaIn)return;const d=load(),k=dkey();d.mins[k]=(d.mins[k]||0)+1;const ks=Object.keys(d.mins).sort();while(ks.length>30)delete d.mins[ks.shift()];save(d);if(vis)rStats()},60000);
   let clk=null;
   function show(on){vis=on;$('mhome').style.display=on?'block':'none';$('mhNav').style.display=on?'flex':'none';$('mhomeB').style.display=on?'none':'flex';
-    if(on){window.__mayaIn=true;theme();streak();selDay=0;render();tick();clearInterval(clk);clk=setInterval(tick,1000);$('mhome').scrollTop=0}else{clearInterval(clk);close()}}
+    if(on){window.__mayaIn=true;theme();streak();selDay=0;render();tick();clearInterval(clk);clk=setInterval(tick,1000);document.querySelector('#mhome main').scrollTop=0}else{clearInterval(clk);close()}}
   window.mayaHome=show;
 })();
 </script>
