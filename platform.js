@@ -169,9 +169,17 @@
     g.style.display = show ? 'grid' : 'none';
     if (msg != null) $('gMsg').textContent = msg;
   }
+  /* Students sign in with a name. Supabase needs an address, so the name maps to a fixed internal one that never gets mail.
+     Accounts made earlier with an email keep working: anything with @ is used as typed. */
+  const cleanName = (s) => s.normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
+  async function nameToLogin(s) {
+    const k = cleanName(s).toLowerCase().replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('maya:' + k));
+    return 'u' + [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('') + '@users.maya-ai.app';
+  }
   async function enter(u) {
     user = u;
-    $('mayaWho') && ($('mayaWho').textContent = u.email || '');
+    $('mayaWho') && ($('mayaWho').textContent = (u.user_metadata && u.user_metadata.name) || u.email || '');
     await pull();
     gateUI(false);
     window.mayaHome && window.mayaHome(true);
@@ -182,17 +190,19 @@
     if (data && data.session) return enter(data.session.user);
     gateUI(true);
     let mode = 'in';
-    const setMode = (m) => { mode = m; $('gGo').textContent = m === 'in' ? 'دخول' : 'إنشاء حساب'; $('gSw').textContent = m === 'in' ? 'ما عندي حساب: سوّي حساب جديد' : 'عندي حساب: دخول'; $('gMsg').textContent = ''; };
+    const setMode = (m) => { mode = m; $('gGo').textContent = m === 'in' ? 'دخول' : 'إنشاء حساب'; $('gSw').textContent = m === 'in' ? 'ما عندي حساب: سوّي حساب جديد' : 'عندي حساب: دخول'; $('gMsg').textContent = m === 'in' ? '' : 'اختاري اسم تتذكرينه، مثلاً: سارة علي. واحفظي كلمة السر.'; $('gP').autocomplete = m === 'in' ? 'current-password' : 'new-password'; };
     $('gSw').onclick = () => setMode(mode === 'in' ? 'up' : 'in');
     $('gForm').onsubmit = async (e) => {
       e.preventDefault();
-      const email = $('gE').value.trim(), password = $('gP').value;
-      if (!email || password.length < 6) { $('gMsg').textContent = 'اكتبي الإيميل وكلمة سر 6 حروف أو أكثر.'; return; }
+      const who = cleanName($('gE').value), password = $('gP').value, isMail = who.includes('@');
+      if (who.length < 2 || password.length < 6) { $('gMsg').textContent = 'اكتبي الاسم وكلمة سر 6 حروف أو أكثر.'; return; }
+      if (mode === 'up' && isMail) { $('gMsg').textContent = 'اكتبي اسمج بدون إيميل، مثلاً: سارة علي.'; return; }
+      const email = isMail ? who : await nameToLogin(who);
       $('gGo').disabled = true; $('gMsg').textContent = '…';
-      const res = mode === 'in' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password });
+      const res = mode === 'in' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { data: { name: who } } });
       $('gGo').disabled = false;
-      if (res.error) { $('gMsg').textContent = /Invalid login/i.test(res.error.message) ? 'الإيميل أو كلمة السر غلط.' : /registered/i.test(res.error.message) ? 'هذا الإيميل عنده حساب. سجّلي دخول.' : 'ما گدرت: ' + res.error.message; return; }
-      if (!res.data.session) { $('gMsg').textContent = 'وصلج إيميل تأكيد. أكدي الحساب وبعدين سجّلي دخول.'; setMode('in'); return; }
+      if (res.error) { $('gMsg').textContent = /Invalid login/i.test(res.error.message) ? 'الاسم أو كلمة السر غلط. إذا حسابج قديم، ادخلي بالإيميل.' : /registered/i.test(res.error.message) ? 'هذا الاسم مأخوذ. إذا إلج ادخلي بيه، وإذا لا زيدي اسم الأب أو رقم.' : 'ما گدرت: ' + res.error.message; return; }
+      if (!res.data.session) { $('gMsg').textContent = 'ما كمل إنشاء الحساب. جرّبي مرة ثانية بعد شوية.'; setMode('in'); return; }
       $('gP').value = '';
       enter(res.data.session.user);
     };
