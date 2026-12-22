@@ -36,6 +36,8 @@ Deno.serve(async (req) => {
   form.append("file", new Blob([buf], { type: ct }), "chunk." + ext);
   form.append("model", "whisper-1");
   form.append("response_format", "verbose_json");
+  form.append("timestamp_granularities[]", "word");
+  form.append("timestamp_granularities[]", "segment");
   const lang = q.get("lang");
   if (lang && /^[a-z]{2}$/.test(lang)) form.append("language", lang);
   const r = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + key }, body: form });
@@ -43,6 +45,7 @@ Deno.serve(async (req) => {
   if (!r.ok) return json({ code: r.status === 429 ? "rate_limited" : "server", message: out?.error?.message ?? "stt error" }, r.status === 429 ? 429 : 502);
   const off = Number(q.get("offset") ?? "0") || 0;
   const segments = (Array.isArray(out.segments) ? out.segments : []).map((s: any) => ({ start: off + Number(s.start || 0), end: off + Number(s.end || 0), text: String(s.text || "").trim() })).filter((s: any) => s.text);
-  return json({ text: String(out.text || ""), segments, used: n, limit: DAILY_LIMIT });
+  const words = (Array.isArray(out.words) ? out.words : []).map((w: any) => ({ s: Math.round((off + Number(w.start || 0)) * 10) / 10, w: String(w.word || "").trim() })).filter((w: any) => w.w);
+  return json({ text: String(out.text || ""), segments, words, used: n, limit: DAILY_LIMIT });
 });
 
