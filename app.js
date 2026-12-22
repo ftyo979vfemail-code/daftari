@@ -349,17 +349,19 @@ function leaveSrc(){if($('srcw').style.display!=='flex')return;$('srcw').style.d
 function srcPanel(msg){
   const tot=SRC.sources.reduce((a,x)=>a+x.pages.reduce((b,p)=>b+p.text.length,0),0);
   info.innerHTML=`<div class="k">MAYA Sources</div><h1>مصادري</h1><p>ارفعي محاضراتك وكتبك وملاحظاتك، ومايا تجاوب منها بس، وتأشّر على الصفحة اللي أخذت منها.</p>
-  <label class="btn" style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">${ic('M12 16V4M7 9l5-5 5 5M5 20h14')}رفع أي ملف: PDF، Word، PowerPoint، صور، فيديو، صوت…<input id="srcFile" type="file" multiple hidden></label>
-  <button class="btn ghost" id="srcPasteB">لصق نص</button>
+  <div class="addg">
+    <label class="addt pri">${ic('M12 16V4M7 9l5-5 5 5M5 20h14')}<b>رفع ملف</b><span>فيديو، PDF، صور، Word…</span><input id="srcFile" type="file" multiple hidden></label>
+    <button class="addt" id="srcYtB" type="button">${ic('M3 7.5A3.5 3.5 0 0 1 6.5 4h11A3.5 3.5 0 0 1 21 7.5v9a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5zM10 9l5 3-5 3z')}<b>رابط</b><span>يوتيوب أو أي موقع</span></button>
+    <button class="addt" id="srcPasteB" type="button">${ic('M8 4h8v4H8zM6 6H5v14h14V6h-1M9 13h6M9 17h4')}<b>لصق نص</b><span>محاضرة أو ملاحظات</span></button>
+    <button class="addt" id="srcDiscB" type="button">${ic('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4')}<b>من الويب</b><span>مايا تدوّر مصادر</span></button>
+  </div>
   <div id="srcPaste" style="display:none;flex-direction:column;gap:8px"><input id="srcPN" placeholder="اسم المصدر، مثلاً: محاضرة الوراثة" style="height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font-size:15px"><textarea id="srcPT" rows="5" placeholder="الصقي نص المحاضرة أو الملاحظات هنا" style="resize:vertical;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:10px 12px;font-size:15px;line-height:1.7"></textarea><button class="btn" id="srcPAdd">إضافة المصدر</button></div>
-  <button class="btn ghost" id="srcDiscB" style="display:flex;align-items:center;justify-content:center;gap:8px">${ic('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4')}اكتشفي مصادر من الويب</button>
   <form id="srcDisc" style="display:none;flex-direction:column;gap:8px"><input id="discQ" placeholder="مثلاً: احياء السادس اعدادي، الفصل الأول الخلية" style="height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font-size:15px"><button class="btn" type="submit">دوّري</button></form>
-  <button class="btn ghost" id="srcYtB" style="display:flex;align-items:center;justify-content:center;gap:8px">${ic('M3 7.5A3.5 3.5 0 0 1 6.5 4h11A3.5 3.5 0 0 1 21 7.5v9a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5zM10 9l5 3-5 3z')}رابط: يوتيوب أو أي موقع</button>
   <div id="srcYt" style="display:none;flex-direction:column;gap:8px">
     <input id="ytU" type="url" inputmode="url" placeholder="الصقي أي رابط: فيديو، قائمة تشغيل، قناة، مقال، موقع…" style="height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font-size:15px;direction:ltr;text-align:left">
     <input id="ytN" placeholder="اسم الفيديو (اختياري)" style="height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:0 12px;font-size:15px">
-    <details style="font-size:13px;color:var(--mute);line-height:1.8"><summary style="cursor:pointer;color:var(--lav)">شلون أجيب نص الفيديو؟ (أدق طريقة)</summary>افتحي الفيديو على يوتيوب ← تحت الفيديو اضغطي «…المزيد» ← «إظهار النص» (Show transcript) ← حدّدي كل النص وانسخيه والصقيه هنا. مايا تحفظ الأوقات، وتأشّرلك على الدقيقة اللي أخذت منها الجواب.</details>
-    <textarea id="ytT" rows="5" placeholder="اختياري: الصقي نص الفيديو (Transcript) حتى يكون الملخص أدق وبالأوقات. إذا تركتيه فاضي، مايا تجيب معلومات الفيديو بنفسها." style="resize:vertical;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:10px 12px;font-size:14px;line-height:1.7"></textarea>
+    <details style="font-size:13px;color:var(--mute);line-height:1.8"><summary style="cursor:pointer;color:var(--lav)">عندي نص الفيديو (اختياري)</summary>افتحي الفيديو على يوتيوب ← تحت الفيديو اضغطي «…المزيد» ← «إظهار النص» (Show transcript) ← حدّدي كل النص وانسخيه والصقيه هنا. مايا تحفظ الأوقات، وتأشّرلك على الدقيقة اللي أخذت منها الجواب.<div style="margin-top:6px"><textarea id="ytT" rows="5" placeholder="اختياري: الصقي نص الفيديو (Transcript) حتى يكون الملخص أدق وبالأوقات. إذا تركتيه فاضي، مايا تجيب معلومات الفيديو بنفسها." style="resize:vertical;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:10px 12px;font-size:14px;line-height:1.7"></textarea></div></details>
+
     <button class="btn" id="ytAdd">أضيفي الفيديو</button>
   </div>
   <div id="srcMsg" role="status" style="display:block;font-size:13px;line-height:1.75;color:var(--ok);min-height:18px;flex:none;padding:2px 0">${esc(msg||'')}</div>
@@ -367,14 +369,14 @@ function srcPanel(msg){
   ${SRC.sources.length?SRC.sources.map(x=>`<div class="srcrow"><input type="checkbox" data-on="${x.id}" ${x.on?'checked':''} aria-label="استخدام ${esc(x.name)}"><span class="nm" title="${esc(x.name)}">${esc(x.name)}</span><span class="mt2">${x.kind==='pdf'?x.pages.length+' صفحة':x.kind==='img'?'صورة':x.kind==='yt'?'فيديو · '+mmss(x.pages[x.pages.length-1].p):x.kind==='ytweb'?'فيديو · من الويب':x.kind==='web'?'من الويب':'نص'}</span>${x.vid?`<button data-play="${x.id}" aria-label="فتح الفيديو بالمربع" title="افتحي الفيديو بالمربع">${ic('M8 5v14l11-7z')}</button>`:''}<button data-del="${x.id}" aria-label="حذف ${esc(x.name)}">${ic('M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13')}</button></div>`).join(''):'<p style="color:var(--mute);font-size:14px">ما بيها مصادر بعد. ارفعي ملف أو الصقي نص حتى تبدين.</p>'}
   <div style="font-size:12px;color:var(--mute)">${(tot/1000).toFixed(0)} ألف حرف · المصادر تنحفظ على هذا الجهاز</div><span id="srcWarn" style="font-size:12px;color:#EAD7B5"></span>
   ${SRC.outs.length?`<h3>نتائج الاستوديو</h3><div class="parts">${SRC.outs.slice(0,14).map((o,i)=>`<button data-out="${i}">${esc(o.title||o.kind)}</button>`).join('')}</div>`:''}
-  <div class="warn">فيديوهات يوتيوب: أدق شي تلصقين نص الفيديو ويا الرابط. إذا ما عندج النص، مايا تدوّر عن الفيديو بالويب وتكتب ملخص، بس هذا يكون أقل دقة. ملفات PDF المصوّرة (سكانر) ارفعيها كصور حتى تقراها مايا.</div>`;
+  <div class="warn">للفيديو: أفضل شي ترفعين ملف الفيديو أو تسجيل الشاشة، ومايا تطلّع كل كلمة بثانيتها.</div>`;
   $('srcFile').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
-  $('srcDiscB').onclick=()=>{const d=$('srcDisc');d.style.display=d.style.display==='flex'?'none':'flex';if(d.style.display==='flex')$('discQ').focus()};
+  $('srcDiscB').onclick=()=>{const d=$('srcDisc'),open=d.style.display!=='flex';['srcDisc','srcYt','srcPaste'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});document.querySelectorAll('.addt').forEach(b=>b.classList.remove('on'));if(open){d.style.display='flex';$('srcDiscB').classList.add('on');if(d.style.display==='flex')$('discQ').focus()}};
   $('srcDisc').onsubmit=e=>{e.preventDefault();const q=($('discQ').value||'').trim();if(q)discover(q)};
   const dz=$('info');if(dz&&!dz._dz){dz._dz=1;dz.addEventListener('dragover',e=>{if(view==='src'){e.preventDefault();dz.style.outline='2px dashed #F4B8D0'}});dz.addEventListener('dragleave',()=>{dz.style.outline=''});dz.addEventListener('drop',e=>{if(view!=='src')return;e.preventDefault();dz.style.outline='';const fl=e.dataTransfer.files;if(fl&&fl.length)addFiles([...fl]);else{const u=(e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain')||'').trim();if(u)(ytId(u)?($('ytU').value=u,addYT(false)):addAnyLink(u,'',''))}})}
-  $('srcYtB').onclick=()=>{const d=$('srcYt');d.style.display=d.style.display==='flex'?'none':'flex'};
+  $('srcYtB').onclick=()=>{const d=$('srcYt'),open=d.style.display!=='flex';['srcDisc','srcYt','srcPaste'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});document.querySelectorAll('.addt').forEach(b=>b.classList.remove('on'));if(open){d.style.display='flex';$('srcYtB').classList.add('on');if(d.style.display==='flex')$('ytU').focus()}};
   $('ytAdd').onclick=()=>addYT(false);
-  $('srcPasteB').onclick=()=>{const d=$('srcPaste');d.style.display=d.style.display==='flex'?'none':'flex'};
+  $('srcPasteB').onclick=()=>{const d=$('srcPaste'),open=d.style.display!=='flex';['srcDisc','srcYt','srcPaste'].forEach(i=>{const e=$(i);if(e)e.style.display='none'});document.querySelectorAll('.addt').forEach(b=>b.classList.remove('on'));if(open){d.style.display='flex';$('srcPasteB').classList.add('on');}};
   $('srcPAdd').onclick=()=>{const t=($('srcPT').value||'').trim();if(!t)return;addSource({name:($('srcPN').value||'').trim()||'نص ملصوق',kind:'txt',pages:[{p:1,text:t}]})};
   info.querySelectorAll('[data-on]').forEach(c=>c.onchange=()=>{const x=SRC.sources.find(y=>y.id==c.dataset.on);if(x){x.on=c.checked;srcSave()}});
   info.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const x=SRC.sources.find(y=>y.id==b.dataset.play);if(x)vOpen(x,0)});
@@ -473,22 +475,27 @@ const CAPOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&
 let CAP=null;
 function vBarUI(x){const B=$('vBar');if(!B)return;const v=$('vS').querySelector('video'),yt=!!$('vS').querySelector('#ytF'),stt=!!window.MAYA_STT,lis=LIS&&LIS.x===x,cap=CAP&&CAP.x===x;
   const I={mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',txt:'M4 6h16M4 12h16M4 18h10',paste:'M8 4h8v4H8zM6 6H5v14h14V6h-1M9 13h6M9 17h4',cam:'M4 7h3l2-2h6l2 2h3v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',ear:'M6 15a6 6 0 1 1 10.5-4c0 3-3 3.5-3 6a2.5 2.5 0 0 1-5 0M9 10a3 3 0 0 1 6 0'};
-  let h='',msg='';
-  if(v&&stt)h+=`<button id="vTr" class="${x._tr?'on':''}">${ic(I.txt)}${x._tr?'مايا تكتب…':'مايا تكتب كلام الفيديو'}</button>`;
-  if(yt&&stt&&CAPOK)h+=`<button id="vCap" class="${cap?'on':''}">${ic(I.ear)}${cap?'وقّفي واحفظي':'مايا تسمع الفيديو'}</button>`;
-  if(v)h+=`<button id="vFr">${ic(I.cam)}حللي مشاهد الفيديو</button>`;
-  h+=`<button id="vPaste">${ic(I.paste)}الصقي نص الفيديو</button>`;
-  if(DICT&&!stt)h+=`<button id="vLis" class="${lis?'on':''}">${ic(I.mic)}${lis?'وقّفي الاستماع واحفظي':(stt?'من المايكروفون':'مايا تسمع الفيديو')}</button>`;
+  let msg='';const btn=[];
+  if(v&&stt)btn.push(`<button id="vTr" class="${x._tr?'on':''}">${ic(I.txt)}${x._tr?'مايا تكتب…':'مايا تكتب كلام الفيديو'}</button>`);
+  if(yt&&stt&&CAPOK)btn.push(`<button id="vCap" class="${cap?'on':''}">${ic(I.ear)}${cap?'وقّفي واحفظي':'مايا تسمع الفيديو'}</button>`);
+  if(DICT&&!stt)btn.push(`<button id="vLis" class="${lis?'on':''}">${ic(I.mic)}${lis?'وقّفي الاستماع واحفظي':'مايا تسمع الفيديو'}</button>`);
+  if(yt&&stt&&!CAPOK)btn.push(`<label class="vup">${ic('M12 16V4M7 9l5-5 5 5M5 20h14')}ارفعي تسجيل الفيديو<input type="file" accept="video/*,audio/*" hidden id="vUp"></label>`);
+  if(v)btn.push(`<button id="vFr">${ic(I.cam)}حللي مشاهد الفيديو</button>`);
+  btn.push(`<button id="vPaste">${ic(I.paste)}الصقي نص الفيديو</button>`);
+  const has=x.words&&x.words.length||x.pages.some(p=>!p.ph);
+  let h=btn[0]?(/^<[a-z]+ [^>]*class="/.test(btn[0])?btn[0].replace('class="','class="pri '):btn[0].replace(/^<([a-z]+) /,'<$1 class="pri" ')):'';
+  if(btn.length>1)h+=`<details class="vmore"><summary>خيارات أخرى ▾</summary><div>${btn.slice(1).join('')}</div></details>`;
   if(cap)msg='<span class="vlive">● مايا تسمع صوت الفيديو…</span> شغّلي الفيديو. الكلام يطلع كلمة كلمة ويا وقتها، كل كم ثانية. اضغطي على أي كلمة حتى تشرحها.';
   else if(lis)msg='<span class="vlive">● مايا تسمع من المايكروفون…</span> هذا يناسب صوت الأستاذ بالصف، مو فيديو شغّال على نفس الجهاز.';
   else if(x._tr)msg=x._trMsg||'';
   else if(v&&stt)msg='«مايا تكتب كلام الفيديو» تحوّل صوت الملف لنص بالدقائق، بدون مايكروفون، وتطلّع المفردات المهمة.';
   else if(yt&&stt&&CAPOK)msg='اضغطي «مايا تسمع الفيديو»، وبالنافذة اللي تطلع اختاري <b>هذا التبويب</b> وفعّلي <b>«مشاركة صوت التبويب»</b>، وشغّلي الفيديو. مايا تسمع صوت الفيديو نفسه، مو المايكروفون.';
-  else if(yt&&stt)msg='<b>بالآيباد:</b> سجّلي الشاشة وانتي تشغّلين الفيديو (مركز التحكم ← زر التسجيل ⏺)، وبعدين ارفعي التسجيل بـ«رفع أي ملف». مايا تطلّع كل كلمة انحچت بثانيتها تلقائياً.';
+  else if(yt&&stt)msg='<b>بالآيباد:</b> سجّلي الشاشة وانتي تشغّلين الفيديو (مركز التحكم ← ⏺)، وبعدين اضغطي «ارفعي تسجيل الفيديو». مايا تطلّع كل كلمة بثانيتها.';
   else if(yt)msg='بالآيباد ما ينسمع صوت يوتيوب من داخل الصفحة. سجّلي الشاشة وانتي تشغّلين الفيديو، وارفعي التسجيل.';
   else msg='الصقي نص الفيديو أو ارفعي ملف الفيديو حتى تتعلّمه مايا.';
   B.innerHTML=h+`<div class="vm" id="vMsg">${msg}</div>`;
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  const up=$('vUp');if(up)up.onchange=e=>{const f=e.target.files[0];if(!f)return;VF[x.vid+'_rec']=URL.createObjectURL(f);const nx={name:x.name+' (تسجيل)',kind:'yt',vid:x.vid+'_rec',local:1,isAudio:/^audio\//.test(f.type),pages:[{p:0,ph:1,text:'تسجيل فيديو: '+x.name}]};addSource(nx,true);vOpen(nx,0);setTimeout(()=>{const vv=$('vS').querySelector('video');if(vv)vv.addEventListener('loadeddata',()=>vTranscribe(nx,vv),{once:true})},80)};
   on('vTr',()=>{if(!x._tr)vTranscribe(x,v)});on('vCap',()=>vCapture(x));on('vFr',()=>vFrames(x,v));on('vPaste',()=>vPasteUI(x));on('vLis',()=>vListen(x))}
 function wavChunk(f32,sr){const n=f32.length,b=new ArrayBuffer(44+n*2),d=new DataView(b),W=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};
   W(0,'RIFF');d.setUint32(4,36+n*2,true);W(8,'WAVE');W(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);W(36,'data');d.setUint32(40,n*2,true);
@@ -654,8 +661,9 @@ async function discover(topic,auto){
 }
 async function autoBrief(x){
   if(srcBusy){setTimeout(()=>autoBrief(x),1500);return}
-  const ex=[];for(const pg of x.pages){const t=pg.text;for(let i=0;i<t.length&&ex.length<16;i+=1100)ex.push({src:x.name,p:pg.p,kind:x.kind,vid:x.vid,url:x.url,text:t.slice(i,i+1200)})}
+  const ex=[];if(x.webNote)ex.push({src:x.name,p:0,kind:'ytweb',vid:x.vid,url:x.url,text:x.webNote.slice(0,2400)});for(const pg of x.pages){if(pg.ph)continue;const t=pg.text;for(let i=0;i<t.length&&ex.length<16;i+=1100)ex.push({src:x.name,p:pg.p,kind:x.kind,vid:x.vid,url:x.url,text:t.slice(i,i+1200)})}
   const step=Math.max(1,Math.ceil(ex.length/16)),pickd=ex.filter((_,i)=>i%step===0).slice(0,16);
+  if(!ex.length){srcBusy=false;return}
   SRC.chat.push({r:'u',t:'📄 أضفت مصدر جديد: '+x.name});srcBusy=true;chatRender();
   try{const s=await getSample();if(!s)throw{code:'none'};
     const res=await s(`You are MAYA, a study assistant. A student just added a new source called "${x.name}". Using ONLY the numbered excerpts, write in friendly Modern Standard Arabic:\n1) One line starting with "**عن شنو هذا المصدر:**" then a 2-3 sentence overview with citations like [2].\n2) A heading line "**أهم الأفكار:**" then 4-6 bullet lines starting with "- ", each with a citation.\n3) Finally a line exactly "QUESTIONS:" followed by 3 short study questions the student could ask about this source, one per line, no numbering, no citations.\n\nExcerpts:\n${exText(pickd)}`,{modelTier:'default'});
@@ -726,7 +734,9 @@ function chatRender(){
 }
 $('askF').addEventListener('submit',async e=>{e.preventDefault();const q=($('askQ').value||'').trim();if(!q||srcBusy)return;
   if(!SRC.sources.some(x=>x.on)){srcPanel('ضيفي مصدر أو فعّلي واحد حتى تجاوب مايا منه.');return}
-  $('askQ').value='';const ex=pickEx(q);SRC.chat.push({r:'u',t:q});srcBusy=true;chatRender();
+  $('askQ').value='';const ex=pickEx(q);SRC.chat.push({r:'u',t:q});
+  if(!ex.length){SRC.chat.push({r:'a',t:'بعد ما عندي محتوى هذا المصدر حتى أجاوب منه. إذا فيديو: ارفعي ملف الفيديو أو تسجيل الشاشة، ومايا تكتب كلامه كلمة كلمة. وإذا موضوع: اضغطي «من الويب» ومايا تجيب مصادر عنه.',ex:[]});srcSave();chatRender();return}
+  srcBusy=true;chatRender();
   const hist=SRC.chat.slice(-7,-1).map(m=>(m.r==='u'?'الطالبة: ':'مايا: ')+m.t.slice(0,600)).join('\n');
   try{const s=await getSample();if(!s)throw{code:'none'};
     const res=await s(`You are MAYA, a study assistant for a student. Answer the student's question using ONLY the numbered excerpts from her sources. Write clear, friendly Modern Standard Arabic. After each sentence that uses an excerpt, cite it like [3] or [3][5]. Use short paragraphs and bullet lines starting with "- " where useful. If the excerpts do not contain the answer, say so clearly and suggest what to look for; you may explain a term from general knowledge only if you mark it (من خارج المصادر).\n\nRecent conversation:\n${hist||'(none)'}\n\nExcerpts:\n${exText(ex)}\n\nQuestion: ${q}`,{modelTier:'default'});
@@ -753,6 +763,7 @@ const SPEC={
 async function makeOut(kind){
   if(srcBusy)return;
   if(!SRC.sources.some(x=>x.on)){srcPanel('ضيفي مصدر أو فعّلي واحد أول.');return}
+  if(!allChunks().length){srcPanel('مصادرك بعدها بلا محتوى. للفيديو: ارفعي ملف الفيديو أو تسجيل الشاشة، أو الصقي نصّه. وبعدها الاستوديو يشتغل.');return}
   if(kind==='model'){const ex=spread2(9000);srcBusy=true;openSheet('مجسم 3D','<p>مايا تحدد موضوع مصادرك…</p>');
     try{const s=await getSample();if(!s)throw{code:'none'};const r=await s(`From these study excerpts, name the single main scientific topic that would make the best 3D educational model, in 1-4 Arabic words. Output only the topic.\n\n${exText(ex)}`,{modelTier:'default'});srcBusy=false;closeSheet();leaveSrc();search((r.text||'').trim().slice(0,60))}
     catch(e){srcBusy=false;openSheet('مجسم 3D','<p>ما گدرت أحدد الموضوع. جرّبي «حلّلي» بالأعلى واكتبي الموضوع.</p>')}return}

@@ -29,7 +29,10 @@ button,input,textarea{font:inherit;color:inherit}
 #vbox .vh{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#5B3592;color:#fff;cursor:grab;user-select:none;touch-action:none}
 #vbox .vh:active{cursor:grabbing}#vbox .vh b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vbox .vh button{width:32px;height:32px;border:0;border-radius:9px;background:rgba(255,255,255,.16);color:#fff;font-size:16px;cursor:pointer}
-#vbox .vb{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto}#vbox .vbar{flex:none}.vsub{position:absolute;left:8px;right:8px;bottom:10px;z-index:3;text-align:center;line-height:1.9;font-size:clamp(15px,2.4vw,20px);font-weight:600;pointer-events:none;transition:opacity .25s;opacity:0}
+#vbox .vb{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto}#vbox .vbar{flex:none}.addg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.addt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#18141F;color:var(--ink);font:inherit;cursor:pointer;text-align:right;transition:border-color .15s,background .15s}.addt svg{color:var(--lav)}.addt b{font-size:15px}.addt span{font-size:12px;color:var(--mute);line-height:1.5}.addt:hover{border-color:#5A4C6B}.addt.on{border-color:#F4B8D0;background:#221A2B}.addt.pri{background:#2A1E33;border-color:#5B4A72}.addt.pri svg{color:var(--pink)}
+.vup{height:36px;padding:0 10px;border-radius:10px;border:1px solid #3A3145;background:#221B2D;color:#F1E9F8;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:6px}.vup.pri,label.pri{background:#F4B8D0;color:#2A1630;border-color:#F4B8D0;font-weight:700}
+.vmore{flex-basis:100%}.vmore summary{cursor:pointer;color:#C9B6F0;font-size:12.5px;padding:2px 0;list-style:none}.vmore summary::-webkit-details-marker{display:none}.vmore[open] summary{margin-bottom:6px}.vmore div{display:flex;flex-wrap:wrap;gap:6px}.vbar button.pri{background:#F4B8D0;color:#2A1630;border-color:#F4B8D0;font-weight:700}
+.vsub{position:absolute;left:8px;right:8px;bottom:10px;z-index:3;text-align:center;line-height:1.9;font-size:clamp(15px,2.4vw,20px);font-weight:600;pointer-events:none;transition:opacity .25s;opacity:0}
 .vsub button{pointer-events:auto;border:0;background:rgba(16,12,21,.78);color:#fff;font:inherit;padding:2px 6px;margin:1px 0;border-radius:6px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}.vsub button.on{background:#F4B8D0;color:#2A1630}.vsub button.next{color:#D9CFE6}
 .vwl{display:flex;gap:8px;align-items:flex-start;padding:4px 2px;cursor:default}.vwl p{margin:0;line-height:2.1;font-size:15px}.vts{flex:none;border:0;background:none;color:#C9B6F0;font:inherit;font-weight:700;font-size:12.5px;direction:ltr;min-width:42px;cursor:pointer;padding:4px 0}
 .vw{border:0;background:none;color:inherit;font:inherit;padding:1px 2px;border-radius:5px;cursor:pointer}.vw:hover{background:#352845}.vw.key{color:#F4B8D0;border-bottom:2px dotted #F4B8D0;border-radius:3px}.vw.now{background:#F4B8D0;color:#2A1630}.vw.sel{outline:2px solid #C4ADEE}
@@ -433,7 +436,7 @@ html{scroll-padding-top:calc(var(--hh,120px) + 8px)}
 <script src="platform.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">await window.mayaReady;await import('./app.js?v=13');</script>
+<script type="module">await window.mayaReady;await import('./app.js?v=14');</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
