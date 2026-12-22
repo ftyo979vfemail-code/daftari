@@ -24,7 +24,7 @@ button,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sugq{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sugq button{border:1.5px solid #D9C8F0;background:#F6F0FD;color:#5B3592;border-radius:999px;padding:7px 12px;font-size:13.5px;text-align:right;cursor:pointer;line-height:1.5}.sugq button:hover{background:#EDE2FB}
 .vlink{border:0;background:none;color:var(--lav,#7A4DB0);font:inherit;font-weight:700;cursor:pointer;padding:0}
-#vbox{position:fixed;z-index:2147483000;width:380px;height:420px;min-width:260px;min-height:220px;max-width:96vw;max-height:90vh;background:var(--panel,#fff);border:1.5px solid #D9C8F0;border-radius:16px;box-shadow:0 18px 50px rgba(40,20,70,.28);display:none;flex-direction:column;overflow:hidden;resize:both;touch-action:none}
+#vbox{position:fixed;z-index:2147483000;width:440px;height:min(600px,86vh);min-width:260px;min-height:220px;max-width:96vw;max-height:90vh;background:var(--panel,#fff);border:1.5px solid #D9C8F0;border-radius:16px;box-shadow:0 18px 50px rgba(40,20,70,.28);display:none;flex-direction:column;overflow:hidden;resize:both;touch-action:none}
 #vbox.on{display:flex}#vbox.flash{animation:vfl 1.2s ease 2}@keyframes vfl{50%{box-shadow:0 0 0 6px #B88CEB,0 18px 50px rgba(40,20,70,.28)}}#vbox.min{height:auto!important;resize:none}#vbox.min .vb{display:none}
 #vbox .vh{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#5B3592;color:#fff;cursor:grab;user-select:none;touch-action:none}
 #vbox .vh:active{cursor:grabbing}#vbox .vh b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -34,7 +34,7 @@ button,input,textarea{font:inherit;color:inherit}
 .vtm.in{border:0;border-bottom:2px dotted #F4B8D0;border-radius:3px;background:rgba(244,184,208,.12);padding:0 2px;font-size:inherit;color:inherit}
 .vexp{margin:4px 2px 10px;padding:12px;border-radius:12px;background:#F7F2FC;color:#2A2233;line-height:1.85;font-size:14px;cursor:default}.vexp .vxh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.vexp .vxh b{font-size:16px;color:#5B3592}.vexp .vx0{border:0;background:none;font-size:20px;cursor:pointer;color:#6B6275}
 .vexp .vxc{font-size:13px;color:#4A4352;margin-top:6px}.vexp .vxc:empty{display:none}.vexp .vxl{margin-top:8px;font-size:13px;display:flex;flex-direction:column;gap:4px}.vexp .vxl a{color:#7A4DB0}.vexp .vxa{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.vexp .vxa button{height:34px;padding:0 10px;border-radius:10px;border:1px solid #E1D6F1;background:#fff;color:#5B3592;font:inherit;font-size:12.5px;cursor:pointer}
-#vbox .vt{min-height:90px}
+#vbox .vt{min-height:180px}
 #vbox .vs{background:#1b1325;aspect-ratio:16/9;flex:none;display:flex;align-items:center;justify-content:center;color:#E9DDF8;text-align:center;font-size:13.5px;line-height:1.7;padding:10px}
 #vbox video{width:100%;height:100%;background:#000;display:block}
 #vbox .vs label{display:inline-block;margin-top:8px;background:#8E5BD0;color:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700}
@@ -429,7 +429,7 @@ html{scroll-padding-top:calc(var(--hh,120px) + 8px)}
 <script src="platform.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">await window.mayaReady;await import('./app.js?v=3');</script>
+<script type="module">await window.mayaReady;await import('./app.js?v=4');</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>

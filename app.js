@@ -453,7 +453,7 @@ async function addYT(web){
 const VF={};let vCur=null;
 function vEnsure(){let b=$('vbox');if(b)return b;b=document.createElement('div');b.id='vbox';b.setAttribute('role','dialog');b.setAttribute('aria-label','مشغّل الفيديو');
   b.innerHTML=`<div class="vh"><b id="vT"></b><button id="vMin" aria-label="تصغير">–</button><button id="vX" aria-label="إغلاق">×</button></div><div class="vb"><div class="vs" id="vS"></div><div class="vbar" id="vBar"></div><div class="vt" id="vL"></div></div>`;
-  document.body.appendChild(b);const r=Math.min(innerWidth-20,380);b.style.width=r+'px';b.style.left=Math.max(10,innerWidth-r-24)+'px';b.style.top=Math.max(70,innerHeight-460)+'px';
+  document.body.appendChild(b);const r=Math.min(innerWidth-20,440),H=Math.min(600,Math.round(innerHeight*.86));b.style.width=r+'px';b.style.height=H+'px';b.style.left=Math.max(10,innerWidth-r-24)+'px';b.style.top=Math.max(8,innerHeight-H-16)+'px';
   $('vX').onclick=()=>{const v=b.querySelector('video');if(v)v.pause();b.classList.remove('on')};
   $('vMin').onclick=()=>b.classList.toggle('min');
   const h=b.querySelector('.vh');let sx,sy,ox,oy,drag=false;
