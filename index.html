@@ -681,6 +681,8 @@ button,input,textarea{font:inherit;color:inherit}
         <button id="nbNext" aria-label="الصفحة التالية">التالية ›</button>
         <button id="nbAdd">+ نص</button>
         <button id="nbNew">صفحتين جديدة</button>
+        <span class="nbz" role="group" aria-label="تكبير الصفحة"><button id="nbZo" aria-label="تصغير">−</button><button id="nbZt" aria-label="رجّعي الحجم الأصلي">100%</button><button id="nbZi" aria-label="تكبير">+</button></span>
+        <button id="nbFs" aria-pressed="false">كبّري الدفتر</button>
       </div>
     </div>
     <div class="stk" id="stk">
@@ -777,6 +779,12 @@ h1,h2,h3,.brand,.card h2,.shh b{font-family:var(--hd)}
 .nbtools .tl:hover{background:#F6F2FB}
 .nbbar button{border-radius:10px;border-color:#E1D9EB}
 .nbbar button:hover{background:#FBF9FD}
+.nbz{display:inline-flex;gap:4px;direction:ltr}.nbz button{min-width:44px}#nbZt{min-width:62px;font-variant-numeric:tabular-nums}
+#nbFs{background:#C4ADEE;border-color:#C4ADEE;color:#21172E;font-weight:700}
+.desk,.desk *{touch-action:none}
+.desk .ink.on{-webkit-user-select:none;user-select:none}
+.nbw.full{position:fixed;inset:0;z-index:900;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.nbfull{overflow:hidden}body.nbfull #mhomeB{display:none!important}
 .paper{border-radius:20px;box-shadow:0 20px 50px -26px rgba(41,35,51,.5)}
 #vbox{border-radius:16px;border:1px solid #E1D6F1}
 #vbox .vh{background:#2B2433}
@@ -789,7 +797,7 @@ html{scroll-padding-top:calc(var(--hh,120px) + 8px)}
 <script src="platform.js?v=7"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">await window.mayaReady;await import('./app.js?v=18');</script>
+<script type="module">await window.mayaReady;await import('./app.js?v=19');</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>

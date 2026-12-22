@@ -853,7 +853,7 @@ function toNotebook(title,text){
 }
 
 // ---------- notebook ----------
-let NB=store.get('maya3d:nb')||{spreads:[{els:[]}],cur:0},nbSel=null,nbBusy=false,nbLvl='مبسط',nbScale=1;
+let NB=store.get('maya3d:nb')||{spreads:[{els:[]}],cur:0},nbSel=null,nbBusy=false,nbLvl='مبسط',nbScale=1,nbBase=1,nbZ=1,nbPX=0,nbPY=0,nbFullOn=false,nbStroke=null,nbDragStop=null;const NBZMAX=5;
 const nbSave=()=>store.set('maya3d:nb',NB);
 const spr=()=>NB.spreads[NB.cur]||(NB.spreads[NB.cur]={els:[]});
 function nbMode(){
@@ -862,7 +862,7 @@ function nbMode(){
   chips();nbPanel();nbToolsUI();nbRender();
 }
 function leaveStickerOnly(){if($('stk').style.display==='flex'){$('stk').style.display='none'}}
-function leaveNb(){if($('nbw').style.display!=='flex')return;$('nbw').style.display='none';$('tools').style.display='';lbls.style.display=lines.style.display=showNames?'':'none';if(view==='nb')view='lab';chips()}
+function leaveNb(){if($('nbw').style.display!=='flex')return;nbFull(false);$('nbw').style.display='none';$('tools').style.display='';lbls.style.display=lines.style.display=showNames?'':'none';if(view==='nb')view='lab';chips()}
 function nbPanel(msg){
   const last=store.get('maya3d:nbp')||'';
   info.innerHTML=`<div class="k">MAYA Notebook</div><h1>الدفتر الذكي</h1><p>اكتبي أي موضوع، ومايا تكتب الشرح بصفحتين جداد بعناوين وألوان ورسم بأسماء أجزائه، وكل عنصر تعدّلينه وتسحبينه.</p>
@@ -884,8 +884,46 @@ function nbSteps(n,thinking){
   el.innerHTML=d.map(([l,k],i)=>`<div class="${(thinking&&i===0)?'now':(n>=k||(!thinking&&i===0&&n>0))?'done':(thinking||n<k)&&i===d.findIndex(([,kk])=>n<kk)?'now':''}"><i>${n>=k?'✓':''}</i>${l}</div>`).join('');
 }
 function nbFit(){
-  const d=$('desk'),sp=$('spread');if(!d||!sp)return;nbScale=Math.min((d.clientWidth-24)/880,(d.clientHeight-24)/620,1.4);sp.style.transform=`translate(-50%,-50%) scale(${nbScale})`;
+  const d=$('desk'),sp=$('spread');if(!d||!sp)return;nbBase=Math.max(.1,Math.min((d.clientWidth-24)/880,(d.clientHeight-24)/620,nbFullOn?2.4:1.4));nbScale=nbBase*nbZ;
+  // keep the notebook inside the desk: centred when it fits, edge to edge when zoomed
+  const lx=Math.max(0,(880*nbScale+40-d.clientWidth)/2),ly=Math.max(0,(620*nbScale+40-d.clientHeight)/2);
+  nbPX=Math.max(-lx,Math.min(lx,nbPX));nbPY=Math.max(-ly,Math.min(ly,nbPY));
+  sp.style.transform=`translate(-50%,-50%) translate(${nbPX}px,${nbPY}px) scale(${nbScale})`;
+  const z=$('nbZt');if(z)z.textContent=Math.round(nbZ*100)+'%';const o=$('nbZo'),i=$('nbZi');if(o)o.disabled=nbZ<=1;if(i)i.disabled=nbZ>=NBZMAX;
 }
+// ---- zoom, pan and full screen. Ink and text live in page coordinates, so they scale and move with the paper.
+function nbZoomAt(z,cx,cy){const b=$('desk').getBoundingClientRect(),mx=cx-b.left-b.width/2,my=cy-b.top-b.height/2;z=Math.max(1,Math.min(NBZMAX,z));if(z<1.03)z=1;
+  const k=z/nbZ;nbPX=mx-(mx-nbPX)*k;nbPY=my-(my-nbPY)*k;nbZ=z;nbFit()}
+function nbZoomBy(f){const b=$('desk').getBoundingClientRect();nbZoomAt(nbZ*f,b.left+b.width/2,b.top+b.height/2)}
+function nbFull(on){if(nbFullOn===on)return;nbFullOn=on;$('nbw').classList.toggle('full',on);document.body.classList.toggle('nbfull',on);nbZ=1;nbPX=nbPY=0;$('nbFs').textContent=on?'صغّري الدفتر':'كبّري الدفتر';$('nbFs').setAttribute('aria-pressed',String(on));nbFit()}
+$('nbZi').onclick=()=>nbZoomBy(1.35);$('nbZo').onclick=()=>nbZoomBy(1/1.35);
+$('nbZt').onclick=()=>{nbZ=1;nbPX=nbPY=0;nbFit()};
+$('nbFs').onclick=()=>nbFull(!nbFullOn);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&nbFullOn&&!nbMenu)nbFull(false)});
+(function(){
+  const d=$('desk'),P=new Map();let g=null,penSeen=false,penOn=false;
+  const mid=()=>{const [a,b]=[...P.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))}};
+  d.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='pen'){penSeen=penOn=true;P.clear();g=null;return}
+    if(e.pointerType!=='touch'||flipping)return;
+    if(e.isPrimary)P.clear();
+    if(penOn){e.stopPropagation();e.preventDefault();return}          // palm resting while the pencil writes
+    P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===2){if(nbStroke)nbStroke.interrupt();if(nbDragStop)nbDragStop();const m=mid();g={k:'pinch',d:m.d,z:nbZ,x:m.x,y:m.y};e.stopPropagation();e.preventDefault();return}
+    if(P.size>2){e.stopPropagation();e.preventDefault();return}
+    if(e.target.closest('.corner,button'))return;
+    if(nbTool!=='select'){if(penSeen){g={k:'pan',x:e.clientX,y:e.clientY};e.stopPropagation();e.preventDefault()}}   // pencil writes, finger moves the page
+    else if(nbZ>1&&!e.target.closest('.el'))g={k:'pan',x:e.clientX,y:e.clientY};
+  },true);
+  addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(!g)return;
+    if(g.k==='pinch'&&P.size>=2){const m=mid();nbPX+=m.x-g.x;nbPY+=m.y-g.y;g.x=m.x;g.y=m.y;nbZoomAt(g.z*m.d/g.d,m.x,m.y)}
+    else if(g.k==='pan'){nbPX+=e.clientX-g.x;nbPY+=e.clientY-g.y;g.x=e.clientX;g.y=e.clientY;nbFit()}},true);
+  const up=e=>{if(e.pointerType==='pen'){penOn=false;return}if(!P.delete(e.pointerId))return;if(!P.size)g=null;else if(g&&P.size===1){const q=[...P.values()][0];g={k:'pan',x:q.x,y:q.y}}};
+  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+  d.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();nbZoomAt(nbZ*Math.exp(-e.deltaY*.01),e.clientX,e.clientY)}else if(nbZ>1){e.preventDefault();nbPX-=e.deltaX;nbPY-=e.deltaY;nbFit()}},{passive:false});
+  ['gesturestart','gesturechange'].forEach(t=>d.addEventListener(t,e=>e.preventDefault()));   // stop Safari zooming the whole site
+  d.addEventListener('scroll',()=>{d.scrollTop=d.scrollLeft=0});   // focusing a text box must not shift the desk
+})();
 new ResizeObserver(nbFit).observe($('desk'));
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px')).observe(document.querySelector('.top'));
 const INKC=['#292333','#2F3A8C','#2F6FB0','#2E8B57','#7A4DB0','#C9568A','#D64545','#E8833A','#E3B341','#8B5E3C','#6B6275','#FFFFFF'];
@@ -962,12 +1000,13 @@ function inkSVG(side){
 function nbInkBind(sv){
   const side=sv.dataset.ink;
   sv.onpointerdown=ev=>{
-    if(nbTool==='select')return;ev.preventDefault();sv.setPointerCapture(ev.pointerId);
-    const r=sv.getBoundingClientRect(),k=r.width/430,pt=v=>[Math.round((v.clientX-r.left)/k*10)/10,Math.round((v.clientY-r.top)/k*10)/10];
+    if(nbTool==='select'||nbStroke)return;ev.preventDefault();const pid=ev.pointerId;try{sv.setPointerCapture(pid)}catch(e){}
+    const pr=nbZ>1.5?100:10,pt=v=>{const r=sv.getBoundingClientRect(),k=r.width/430;return[Math.round((v.clientX-r.left)/k*pr)/pr,Math.round((v.clientY-r.top)/k*pr)/pr]};
+    const off=()=>{sv.onpointermove=sv.onpointerup=sv.onpointercancel=null;nbStroke=null};
     const S=spr();S.ink=S.ink||{L:[],R:[]};S.ink[side]=S.ink[side]||[];S.hist=S.hist||[];
     if(nbTool==='eraser'){
       const er=v=>{const hit=document.elementFromPoint(v.clientX,v.clientY),g=hit&&hit.closest&&hit.closest('g[data-i]');if(g&&g.closest('.ink')===sv){const i=+g.dataset.i;S.ink[side].splice(i,1);g.remove();sv.querySelectorAll('g[data-i]').forEach((x,j)=>x.dataset.i=j);S.hist=S.hist.filter((_,j,h)=>true);nbSave()}};
-      er(ev);sv.onpointermove=er;sv.onpointerup=()=>{sv.onpointermove=null};return}
+      nbStroke={interrupt:off};er(ev);sv.onpointermove=v=>{if(v.pointerId===pid)er(v)};sv.onpointerup=sv.onpointercancel=v=>{if(v.pointerId===pid)off()};return}
     const geo=GEO.includes(nbTool),st={t:nbTool,c:nbCol,w:nbSize??TSIZE[nbTool],pts:[pt(ev)]};
     const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');sv.appendChild(g);
     let band=null;if(geo){band=document.createElementNS(NS,'g');sv.appendChild(band)}
@@ -980,8 +1019,10 @@ function nbInkBind(sv){
         else band.innerHTML=`<text x="${b[0]+8}" y="${b[1]-8}" font-size="11" fill="#5E3790">${cm(Math.abs(b[0]-a[0]))} × ${cm(Math.abs(b[1]-a[1]))} سم</text>`;}
     };
     draw();
-    sv.onpointermove=v=>{const q=pt(v);if(geo)st.pts=[st.pts[0],q];else{const l=st.pts[st.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>1.2)st.pts.push(q)}draw()};
-    sv.onpointerup=()=>{sv.onpointermove=null;if(band)band.remove();S.ink[side].push(st);S.hist.push(side);nbRedo=[];g.dataset.i=S.ink[side].length-1;nbSave()};
+    const t0=Date.now(),keep=()=>{off();if(band)band.remove();S.ink[side].push(st);S.hist.push(side);nbRedo=[];g.dataset.i=S.ink[side].length-1;nbSave()};
+    nbStroke={interrupt:()=>{if(Date.now()-t0>350&&st.pts.length>6)return keep();off();g.remove();if(band)band.remove()}};   // first finger of a pinch leaves no mark
+    sv.onpointermove=v=>{if(v.pointerId!==pid)return;const q=pt(v);if(geo)st.pts=[st.pts[0],q];else{const l=st.pts[st.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>1.2/nbZ)st.pts.push(q)}draw()};
+    sv.onpointerup=sv.onpointercancel=v=>{if(v.pointerId===pid)keep()};
   };
 }
 function nbFmt(){
@@ -1041,7 +1082,7 @@ function nbBar(){
 function nbPick(id){if(nbSel===id)return;nbSel=id;nbBar();nbFmt()}
 function nbDrag(ev,e){ev.preventDefault();ev.stopPropagation();const sx=ev.clientX,sy=ev.clientY,ox=e.x,oy=e.y,w=document.querySelector(`.el[data-id="${e.id}"]`);
   const mv=v=>{e.x=Math.round(ox+(v.clientX-sx)/nbScale);e.y=Math.round(oy+(v.clientY-sy)/nbScale);if(w){w.style.left=e.x+'px';w.style.top=e.y+'px'}};
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);nbSave();nbBar()};addEventListener('pointermove',mv);addEventListener('pointerup',up)}
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);nbDragStop=null;nbSave();nbBar()};nbDragStop=up;addEventListener('pointermove',mv);addEventListener('pointerup',up)}
 function nbAct(e,a){
   if(a==='del'){spr().els=spr().els.filter(x=>x.id!==e.id);nbSel=null;const w=document.querySelector(`.el[data-id="${e.id}"]`);if(w)w.remove();nbSave();nbFmt();return}
   if(e.type==='text')e.fs=Math.max(11,Math.min(48,e.fs+(a==='big'?2:-2)));else e.w=Math.max(140,Math.min(410,e.w+(a==='big'?30:-30)));
