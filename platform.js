@@ -5,7 +5,7 @@
   const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, storageKey: 'maya-auth' } });
   window.MAYA_SB = sb;
   const $ = (id) => document.getElementById(id);
-  const SYNC = { 'maya3d:src': 'src', 'maya3d:nb': 'nb', 'maya3d:stickers': 'stickers' };
+  const SYNC = { 'maya3d:src': 'src', 'maya3d:nb': 'nb', 'maya3d:stickers': 'stickers', 'maya3d:home': 'home' };
   let user = null;
 
   /* ---------- banner ---------- */
