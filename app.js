@@ -574,7 +574,8 @@ async function vFrames(x,v){const m=$('vMsg');if(!v||!v.duration){m.textContent=
     x.pages=x.pages.filter(p=>!p.ph&&!/من الجهاز\./.test(p.text));if(x.kind!=='yt'){x.webNote=x.pages.map(p=>p.text).join('\n');x.pages=[]}x.kind='yt';x.pages=[...x.pages,...lines].sort((a,b)=>a.p-b.p);srcSave();
     srcPanel(`مايا قرت ${lines.length} مشهد من الفيديو وضافتها للمصدر.`);vOpen(x,0);autoBrief(x)}
   catch(e){m.textContent=e&&e.code==='none'?'سجّلي دخول أول.':e&&e.code==='img'?'قراءة الصور ما متاحة هنا.':e&&e.code==='rate_limited'?'وصلتي للحد هسه. جرّبي بعد شوية.':'ما گدرت أقرا المشاهد. جرّبي مرة ثانية.'}}
-function vOpen(x,t){const b=vEnsure();vCur=x;b.classList.add('on');b.classList.remove('min');vClamp(b);setTimeout(()=>vClamp(b),350);b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');$('vT').textContent=x.name;
+window.mayaOpenSource=id=>{const x=SRC.sources.find(y=>y.id===id);if(!x)return false;vOpen(x,0);return true};
+function vOpen(x,t){try{const h=store.get('maya3d:home')||{};h.last={id:x.id,at:Date.now()};store.set('maya3d:home',h)}catch(e){}const b=vEnsure();vCur=x;b.classList.add('on');b.classList.remove('min');vClamp(b);setTimeout(()=>vClamp(b),350);b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');$('vT').textContent=x.name;
   const yurl=`https://www.youtube.com/watch?v=${x.vid}${t?'&t='+Math.round(t)+'s':''}`,S=$('vS');
   S.style.aspectRatio=x.isAudio?'auto':'';S.style.minHeight=x.isAudio?'64px':'';S.style.padding='';if(VF[x.vid]){S.innerHTML='';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=VF[x.vid];S.appendChild(v);
     v.addEventListener('loadedmetadata',()=>{v.currentTime=t||0;v.play().catch(()=>{});
