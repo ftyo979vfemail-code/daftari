@@ -137,6 +137,22 @@
     };
   }
 
+  /* ---------- speech-to-text for video audio ---------- */
+  window.MAYA_STT = async (blob, offset, lang) => {
+    const { data } = await sb.auth.getSession();
+    const sess = data && data.session;
+    if (!sess) throw { code: 'not_granted' };
+    let r;
+    try {
+      r = await fetch(SB_URL + '/functions/v1/maya-stt?offset=' + encodeURIComponent(Math.round(offset || 0)) + (lang ? '&lang=' + lang : ''), {
+        method: 'POST', headers: { Authorization: 'Bearer ' + sess.access_token, apikey: SB_KEY, 'Content-Type': blob.type || 'audio/wav' }, body: blob,
+      });
+    } catch (e) { throw { code: 'network' }; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { if (j.code === 'rate_limited') banner('وصلتي للحد اليومي لمايا. يرجع باچر.'); throw { code: j.code || 'server', message: j.message || '' }; }
+    return j;
+  };
+
   const services = { sample, tts: makeTTS(), dictation: makeDictation() };
   window.claude = { use: (name) => Promise.resolve(services[name] || null) };
 

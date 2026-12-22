@@ -469,11 +469,56 @@ function vClamp(b){const VW=document.documentElement.clientWidth||innerWidth,VH=
 addEventListener('resize',()=>{const b=$('vbox');if(b&&b.classList.contains('on'))vClamp(b)});
 let DICT=null;try{window.claude&&window.claude.use&&window.claude.use('dictation').then(d=>{DICT=d}).catch(()=>{})}catch(e){}
 let LIS=null;
-function vBarUI(x){const B=$('vBar');if(!B)return;const v=$('vS').querySelector('video');
-  if(!DICT&&!(LIS&&LIS.x===x)){B.innerHTML=`<button id="vPaste">${ic('M8 4h8v4H8zM6 6H5v14h14V6h-1M9 13h6M9 17h4')}الصقي نص الفيديو</button>${v?`<button id="vFr">${ic('M4 7h3l2-2h6l2 2h3v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}حللي مشاهد الفيديو</button>`:''}<div class="vm" id="vMsg">${v?'«حللي المشاهد» تقرا السبورة والشرائح من الفيديو.':'بيوتيوب: «…المزيد» ثم «إظهار النص»، انسخيه واضغطي «الصقي نص الفيديو». أو احفظي الفيديو بجهازج وارفعيه بـ«رفع أي ملف».'}</div>`;
-    $('vPaste').onclick=()=>vPasteUI(x);const f0=$('vFr');if(f0)f0.onclick=()=>vFrames(x,v);return}
-  B.innerHTML=`<button id="vLis" class="${LIS&&LIS.x===x?'on':''}">${ic('M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3')}${LIS&&LIS.x===x?'وقّفي الاستماع واحفظي':'مايا تسمع الفيديو'}</button>${v?`<button id="vFr">${ic('M4 7h3l2-2h6l2 2h3v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z')}حللي مشاهد الفيديو</button>`:''}<div class="vm" id="vMsg">${LIS&&LIS.x===x?'<span class="vlive">● مايا تسمع…</span> شغّلي الفيديو بصوت مسموع.':!x.pages.some(p=>!p.ph)&&!x.webNote&&!v?'شغّلي الفيديو فوق. حتى تتعلّمه مايا: الصقي نصّه («…المزيد» ثم «إظهار النص» بيوتيوب)، أو شغّليه من جهاز ثاني قريب واضغطي «مايا تسمع».':v?'«مايا تسمع» تكتب كلام الأستاذ بالدقائق، و«حللي المشاهد» تقرا السبورة والشرائح من الصور.':'شغّلي الفيديو على يوتيوب بصوت عالي واضغطي «مايا تسمع»، وهي تكتب كلام الأستاذ بالدقائق.'}</div>`;
-  $('vLis').onclick=()=>vListen(x);const f=$('vFr');if(f)f.onclick=()=>vFrames(x,v)}
+const CAPOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!/iPad|iPhone|iPod/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let CAP=null;
+function vBarUI(x){const B=$('vBar');if(!B)return;const v=$('vS').querySelector('video'),yt=!!$('vS').querySelector('#ytF'),stt=!!window.MAYA_STT,lis=LIS&&LIS.x===x,cap=CAP&&CAP.x===x;
+  const I={mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',txt:'M4 6h16M4 12h16M4 18h10',paste:'M8 4h8v4H8zM6 6H5v14h14V6h-1M9 13h6M9 17h4',cam:'M4 7h3l2-2h6l2 2h3v12H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',ear:'M6 15a6 6 0 1 1 10.5-4c0 3-3 3.5-3 6a2.5 2.5 0 0 1-5 0M9 10a3 3 0 0 1 6 0'};
+  let h='',msg='';
+  if(v&&stt)h+=`<button id="vTr" class="${x._tr?'on':''}">${ic(I.txt)}${x._tr?'مايا تكتب…':'مايا تكتب كلام الفيديو'}</button>`;
+  if(yt&&stt&&CAPOK)h+=`<button id="vCap" class="${cap?'on':''}">${ic(I.ear)}${cap?'وقّفي واحفظي':'مايا تسمع صوت الفيديو'}</button>`;
+  if(v)h+=`<button id="vFr">${ic(I.cam)}حللي مشاهد الفيديو</button>`;
+  h+=`<button id="vPaste">${ic(I.paste)}الصقي نص الفيديو</button>`;
+  if(DICT)h+=`<button id="vLis" class="${lis?'on':''}">${ic(I.mic)}${lis?'وقّفي الاستماع واحفظي':(stt?'من المايكروفون':'مايا تسمع الفيديو')}</button>`;
+  if(cap)msg='<span class="vlive">● مايا تسمع صوت الفيديو…</span> شغّلي الفيديو فوق. كل نص دقيقة تكتبه.';
+  else if(lis)msg='<span class="vlive">● مايا تسمع من المايكروفون…</span> هذا يناسب صوت الأستاذ بالصف، مو فيديو شغّال على نفس الجهاز.';
+  else if(x._tr)msg=x._trMsg||'';
+  else if(v&&stt)msg='«مايا تكتب كلام الفيديو» تحوّل صوت الملف لنص بالدقائق، بدون مايكروفون، وتطلّع المفردات المهمة.';
+  else if(yt&&stt&&CAPOK)msg='اضغطي «مايا تسمع صوت الفيديو» واختاري هذا التبويب ويا «مشاركة صوت التبويب»، ومايا تكتب كلام الفيديو بالدقائق.';
+  else if(yt)msg='بالآيباد ما ينسمع صوت يوتيوب من داخل الصفحة. الأدق: الصقي نص الفيديو («…المزيد» ثم «إظهار النص»)، أو احفظي الفيديو وارفعيه بـ«رفع أي ملف» ومايا تكتب كلامه.';
+  else msg='الصقي نص الفيديو أو ارفعي ملف الفيديو حتى تتعلّمه مايا.';
+  B.innerHTML=h+`<div class="vm" id="vMsg">${msg}</div>`;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('vTr',()=>{if(!x._tr)vTranscribe(x,v)});on('vCap',()=>vCapture(x));on('vFr',()=>vFrames(x,v));on('vPaste',()=>vPasteUI(x));on('vLis',()=>vListen(x))}
+function wavChunk(f32,sr){const n=f32.length,b=new ArrayBuffer(44+n*2),d=new DataView(b),W=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};
+  W(0,'RIFF');d.setUint32(4,36+n*2,true);W(8,'WAVE');W(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);W(36,'data');d.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,f32[i]));d.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}return new Blob([b],{type:'audio/wav'})}
+function segsToPages(segs){const out=[];let cur=null;for(const g of segs){if(!cur||g.start-cur.p>=60){cur={p:Math.floor(g.start),text:''};out.push(cur)}cur.text+=g.text+' '}return out.map(p=>({p:p.p,text:p.text.trim()}))}
+function vSaveSegs(x,segs,how){if(!segs.length){srcPanel('ما طلع كلام واضح من الصوت.');return}
+  const add=segsToPages(segs);x.pages=x.pages.filter(p=>!p.ph&&!/من الجهاز\./.test(p.text));
+  x.pages=[...x.pages.filter(p=>!add.some(a=>Math.abs(a.p-p.p)<30)),...add].sort((a,b)=>a.p-b.p);x.kind='yt';delete x.terms;srcSave();
+  srcPanel(`مايا ${how} وحفظت ${add.length} مقطع بالدقائق ✓`);if(vCur===x)vOpen(x,0);autoBrief(x)}
+async function vTranscribe(x,v){const url=VF[x.vid];if(!url)return;x._tr=1;const set=t=>{x._trMsg=t;const m=$('vMsg');if(m&&vCur===x)m.textContent=t};vBarUI(x);
+  try{set('مايا تقرا صوت الملف…');const buf=await (await fetch(url)).arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;let ac;try{ac=new AC({sampleRate:16000})}catch(e){ac=new AC()}
+    const ab=await new Promise((ok,no)=>{const p=ac.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no)});const sr=ab.sampleRate,ch=ab.numberOfChannels,N=ab.length;
+    const step=sr===16000?1:sr/16000,M=Math.floor(N/step),mono=new Float32Array(M),chs=[...Array(ch)].map((_,c)=>ab.getChannelData(c));
+    for(let i=0;i<M;i++){const k=Math.floor(i*step);let s2=0;for(let c=0;c<ch;c++)s2+=chs[c][k];mono[i]=s2/ch}try{ac.close()}catch(e){}
+    const CH=16000*150,parts=Math.ceil(M/CH),segs=[];
+    for(let i=0;i<parts;i++){set(`مايا تكتب كلام الفيديو… ${i+1} من ${parts}`);const j=await window.MAYA_STT(wavChunk(mono.subarray(i*CH,Math.min(M,(i+1)*CH)),16000),i*150,'ar');segs.push(...(j.segments||[]));
+      if(j.segments&&j.segments.length&&i===0){}}
+    vSaveSegs(x,segs,'كتبت كلام الفيديو')}
+  catch(e){set(e&&e.code==='not_granted'?'سجّلي دخول أول.':e&&e.code==='no_key'?'تحويل الصوت لنص ينتظر مفتاحه بالخادم.':e&&e.code==='rate_limited'?'وصلتي للحد اليومي.':'ما گدرت أقرا صوت هذا الملف. جرّبي ملف MP4 أو MP3.')}
+  finally{delete x._tr;if(vCur===x)vBarUI(x)}}
+async function vCapture(x){
+  if(CAP){const c=CAP;CAP=null;try{c.rec.state!=='inactive'&&c.rec.stop()}catch(e){}c.stream.getTracks().forEach(t=>t.stop());await c.flushP;vSaveSegs(x,c.segs,'سمعت صوت الفيديو');vBarUI(x);return}
+  let stream;try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true,selfBrowserSurface:'include',systemAudio:'include'})}catch(e){const m=$('vMsg');if(m)m.textContent='ما انعطت موافقة لمشاركة التبويب.';return}
+  const at=stream.getAudioTracks();if(!at.length){stream.getTracks().forEach(t=>t.stop());const m=$('vMsg');if(m)m.textContent='ما وصل صوت. عيدي واختاري هذا التبويب، وفعّلي «مشاركة صوت التبويب».';return}
+  const as=new MediaStream(at),mt=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  const c={x,stream,segs:[],flushP:Promise.resolve(),t0:performance.now(),rec:null};CAP=c;
+  const cycle=()=>{if(CAP!==c)return;const off=window.__ytT!=null?window.__ytT:(performance.now()-c.t0)/1000,chunks=[];const rec=new MediaRecorder(as,mt?{mimeType:mt}:{});c.rec=rec;
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{const blob=new Blob(chunks,{type:(mt||'audio/webm').split(';')[0]});if(blob.size>2000)c.flushP=c.flushP.then(()=>window.MAYA_STT(blob,off,'ar').then(j=>{c.segs.push(...(j.segments||[]));const L=$('vL');if(L&&vCur===x&&j.text){const d=document.createElement('div');d.innerHTML=`<span>${mmss(off)}</span><p style="margin:0">${esc(j.text.slice(0,300))}</p>`;L.appendChild(d);L.scrollTop=L.scrollHeight}}).catch(()=>{}));if(CAP===c)cycle()};
+    rec.start();setTimeout(()=>{try{rec.state!=='inactive'&&rec.stop()}catch(e){}},30000)};
+  at[0].addEventListener('ended',()=>{if(CAP===c)vCapture(x)});cycle();vBarUI(x)}
 function vPasteUI(x){const L=$('vL');L.innerHTML=`<div style="display:block;padding:4px;cursor:default"><textarea id="vPT" rows="6" placeholder="الصقي نص الفيديو هنا مع الأوقات (0:00 …)" style="width:100%;border-radius:10px;border:1px solid #3A3145;background:#120E18;color:#F1E9F8;padding:8px;font:inherit;font-size:14px;line-height:1.7"></textarea><button id="vPS" style="margin-top:6px;height:40px;width:100%;border:0;border-radius:10px;background:#F4B8D0;color:#2A1630;font:inherit;font-weight:700;cursor:pointer">احفظي النص ومايا تتعلّمه</button></div>`;
   const ta=$('vPT');ta.focus();$('vPS').onclick=()=>{const t=(ta.value||'').trim();if(!t)return;const segs=parseTr(t);x.pages=(segs.length?segs:[{p:0,text:t}]);x.kind='yt';delete x.terms;srcSave();srcPanel(`انحفظ نص «${x.name}» ✓`);vOpen(x,0);autoBrief(x)}}
 function vListen(x){
@@ -610,8 +655,8 @@ async function addFiles(files){
       }else if(/\.(docx|pptx|xlsx|odt|odp|ods)$/i.test(f.name)){const pages=await officeText(f);if(!pages.length)throw{code:'empty'};addSource({name:f.name.replace(/\.[^.]+$/,''),kind:/\.pptx|odp/i.test(f.name)?'pdf':'txt',pages})}
       else if(/^(video|audio)\//.test(f.type)||/\.(mp4|mov|webm|mkv|m4v|mp3|wav|m4a|ogg|aac)$/i.test(f.name)){const vid='local'+Date.now().toString(36);VF[vid]=URL.createObjectURL(f);const isV=/^video\//.test(f.type)||/\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name);
         const x={name:f.name.replace(/\.[^.]+$/,''),kind:'yt',vid,local:1,pages:[{p:0,ph:1,text:isV?'فيديو من الجهاز. اضغطي «مايا تسمع» أو «حللي المشاهد» حتى تقراه مايا.':'تسجيل صوتي من الجهاز. اضغطي «مايا تسمع» وشغّليه بصوت مسموع.'}]};
-        addSource(x,true);srcPanel(`انضاف «${x.name}». ${isV?'مايا هسه تحلل مشاهده…':'اضغطي «مايا تسمع» وشغّليه.'}`);vOpen(x,0);
-        if(isV){const v=$('vS').querySelector('video');if(v)v.addEventListener('loadeddata',()=>vFrames(x,v),{once:true})}}
+        addSource(x,true);srcPanel(`انضاف «${x.name}». ${window.MAYA_STT?'مايا هسه تكتب كلامه…':isV?'مايا هسه تحلل مشاهده…':'اضغطي «مايا تسمع» وشغّليه.'}`);vOpen(x,0);
+        {const v=$('vS').querySelector('video');if(v)v.addEventListener('loadeddata',()=>{if(window.MAYA_STT)vTranscribe(x,v);else if(isV)vFrames(x,v)},{once:true})}}
       else if(/\.(html?|xml|svg)$/i.test(f.name)||/html|xml/.test(f.type)){const d=new DOMParser().parseFromString(await f.text(),'text/html');d.querySelectorAll('script,style,noscript,template').forEach(e=>e.remove());d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,tr,br,section,article').forEach(e=>e.append('\n'));addSource({name:f.name.replace(/\.[^.]+$/,''),kind:'txt',pages:[{p:1,text:(d.body?d.body.textContent:'').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n').trim()}]})}
       else{const t=(await f.text()).trim(),bad=(t.match(/\uFFFD/g)||[]).length;
         if(t&&bad<t.length*.02)addSource({name:f.name.replace(/\.[^.]+$/,''),kind:'txt',pages:[{p:1,text:t}]});
