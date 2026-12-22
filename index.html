@@ -109,19 +109,19 @@ button,input,textarea{font:inherit;color:inherit}
 #mhome .h-clock span{font-size:11.5px;color:var(--mute)}
 #mhome .h-ib{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink2);display:grid;place-items:center;cursor:pointer;flex:none}
 #mhome .h-body{flex:1;display:grid;gap:20px;padding:22px clamp(16px,2.6vw,30px) calc(110px + env(safe-area-inset-bottom))}
-@media(min-width:1000px){#mhome .h-body{grid-template-columns:minmax(0,1fr) 360px;padding-bottom:30px;align-items:start}}
-@media(min-width:700px) and (max-width:999px){#mhome .h-side{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}#mhome .h-side>.h-pn:last-child{grid-column:1/-1}}
+@media(min-width:1000px){#mhome .h-body{padding-bottom:30px}}@media(min-width:1320px){#mhome .h-body{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+@media(min-width:700px) and (max-width:1319px){#mhome .h-side{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}#mhome .h-side>.h-pn:last-child{grid-column:1/-1}}
 #mhome .h-col,#mhome .h-side{display:flex;flex-direction:column;gap:18px;min-width:0}
-#mhome .h-hero{position:relative;border-radius:26px;padding:22px 24px;background:radial-gradient(90% 120% at 0% 0%,rgba(244,184,208,.16),transparent 60%),linear-gradient(120deg,var(--soft),var(--card) 75%);border:1px solid var(--line);display:flex;gap:20px;align-items:center;overflow:hidden;min-height:200px}
-#mhome .h-hero .h-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+#mhome .h-hero{position:relative;border-radius:26px;padding:22px 24px 20px;flex-direction:column!important;align-items:stretch!important;gap:16px!important;background:radial-gradient(90% 120% at 0% 0%,rgba(244,184,208,.16),transparent 60%),linear-gradient(120deg,var(--soft),var(--card) 75%);border:1px solid var(--line);display:flex;gap:20px;align-items:center;overflow:hidden;min-height:200px}
+#mhome .h-hero .h-top{display:flex;gap:18px;align-items:flex-end;margin-bottom:-4px}#mhome .h-hero .h-t{align-self:center;flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
 #mhome .h-hero .h-k{font-size:13px;font-weight:700;color:var(--acc)}
-#mhome .h-hero p{margin:0;font-family:'Readex Pro',sans-serif;font-size:clamp(16px,1.9vw,20px);font-weight:500;line-height:1.6}
-#mhome .h-mas{width:clamp(96px,11vw,140px);flex:none;align-self:flex-end;margin-bottom:-40px}
+#mhome .h-hero p{margin:0;font-family:'Readex Pro',sans-serif;font-size:clamp(16px,1.7vw,19px);font-weight:500;line-height:1.65}
+#mhome .h-mas{width:clamp(92px,10vw,128px);flex:none}
 #mhome .h-mas svg{display:block;width:100%;height:auto}
 #mhome .h-row{display:flex;gap:8px;flex-wrap:wrap}
 #mhome .h-bp{height:42px;padding:0 16px;border-radius:13px;border:0;background:var(--pink);color:var(--onpink);font-size:14px;font-weight:700;cursor:pointer}
 #mhome .h-bg{height:42px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:14px;cursor:pointer}
-#mhome .h-ask{display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;height:54px;border-radius:17px;background:var(--pri);color:var(--onpri);box-shadow:0 12px 26px var(--glow);max-width:620px;width:100%}
+#mhome .h-ask{display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;height:54px;border-radius:17px;background:var(--pri);color:var(--onpri);box-shadow:0 12px 26px var(--glow);max-width:none;width:100%;position:relative;z-index:1}
 #mhome .h-ask input{flex:1;min-width:0;border:0;background:none;color:var(--onpri);font-size:15px;font-weight:600;outline:none}
 #mhome .h-ask input::placeholder{color:var(--onpri);opacity:.72}
 #mhome .h-ask button{height:42px;padding:0 16px;border-radius:13px;border:0;background:var(--onpri);color:#fff;font-weight:700;cursor:pointer}
@@ -135,7 +135,7 @@ button,input,textarea{font:inherit;color:inherit}
 #mhome .h-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media(max-width:560px){#mhome .h-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #mhome .h-stats div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-#mhome .h-stats small{font-size:12px;color:var(--mute)}#mhome .h-stats b{font-size:23px;font-family:'Readex Pro',sans-serif}
+#mhome .h-stats small{white-space:nowrap;font-size:12px;color:var(--mute)}#mhome .h-stats b{white-space:nowrap;font-size:23px;font-family:'Readex Pro',sans-serif}
 #mhome .h-sh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #mhome .h-sh h2{font-size:17px;font-weight:700}
 #mhome .h-sh span{font-size:12.5px;color:var(--mute);margin-inline-start:auto}
@@ -214,9 +214,9 @@ button,input,textarea{font:inherit;color:inherit}
   </header>
   <div class="h-body">
     <div class="h-col">
-      <div class="h-hero"><div class="h-t"><div class="h-k">مايا · مساعدتج الدراسية</div><p id="mhTip"></p><div class="h-row" id="mhTipB"></div>
-        <form class="h-ask" id="mhAsk" autocomplete="off"><svg class="h-i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><input id="mhAskQ" placeholder="اسألي مايا أي شي عن دروسج…" enterkeyhint="send"><button type="submit">اسألي</button></form></div>
-        <div class="h-mas"><svg viewBox="0 0 120 120" role="img" aria-label="مايا"><defs><linearGradient id="mhHb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B892EC"/><stop offset="1" stop-color="#8457C4"/></linearGradient><radialGradient id="mhFb" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FFF1F5"/><stop offset="1" stop-color="#FFD6E3"/></radialGradient></defs><path d="M22 122c2-24 18-36 38-36s36 12 38 36z" fill="#F4B8D0"/><path d="M44 92c5 6 11 9 16 9s11-3 16-9" fill="none" stroke="#E596B6" stroke-width="3" stroke-linecap="round"/><rect x="53" y="78" width="14" height="12" rx="6" fill="#FFD6E3"/><circle cx="60" cy="56" r="37" fill="url(#mhHb)"/><circle cx="94" cy="24" r="14" fill="#9A6DD6"/><rect x="80" y="19" width="30" height="5" rx="2.5" transform="rotate(-28 95 21)" fill="#FFD86B"/><ellipse cx="60" cy="61" rx="28" ry="27" fill="url(#mhFb)"/><path d="M31 56c1-21 15-31 30-31 17 0 29 11 28 31-7-9-16-13-26-9-6-6-21-4-32 9z" fill="url(#mhHb)"/><ellipse cx="49" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><ellipse cx="71" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><circle cx="50.8" cy="60.8" r="1.7" fill="#fff"/><circle cx="72.8" cy="60.8" r="1.7" fill="#fff"/><ellipse cx="41" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><ellipse cx="79" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><path d="M53 75q7 6 14 0" fill="none" stroke="#2A2233" stroke-width="2.4" stroke-linecap="round"/><path d="M38 33l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFD86B"/></svg></div></div>
+      <div class="h-hero"><div class="h-top"><div class="h-t"><div class="h-k">مايا · مساعدتج الدراسية</div><p id="mhTip"></p><div class="h-row" id="mhTipB"></div>
+        </div>
+        <div class="h-mas"><svg viewBox="0 0 120 120" role="img" aria-label="مايا"><defs><linearGradient id="mhHb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B892EC"/><stop offset="1" stop-color="#8457C4"/></linearGradient><radialGradient id="mhFb" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#FFF1F5"/><stop offset="1" stop-color="#FFD6E3"/></radialGradient></defs><path d="M22 122c2-24 18-36 38-36s36 12 38 36z" fill="#F4B8D0"/><path d="M44 92c5 6 11 9 16 9s11-3 16-9" fill="none" stroke="#E596B6" stroke-width="3" stroke-linecap="round"/><rect x="53" y="78" width="14" height="12" rx="6" fill="#FFD6E3"/><circle cx="60" cy="56" r="37" fill="url(#mhHb)"/><circle cx="94" cy="24" r="14" fill="#9A6DD6"/><rect x="80" y="19" width="30" height="5" rx="2.5" transform="rotate(-28 95 21)" fill="#FFD86B"/><ellipse cx="60" cy="61" rx="28" ry="27" fill="url(#mhFb)"/><path d="M31 56c1-21 15-31 30-31 17 0 29 11 28 31-7-9-16-13-26-9-6-6-21-4-32 9z" fill="url(#mhHb)"/><ellipse cx="49" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><ellipse cx="71" cy="63" rx="4.8" ry="5.8" fill="#2A2233"/><circle cx="50.8" cy="60.8" r="1.7" fill="#fff"/><circle cx="72.8" cy="60.8" r="1.7" fill="#fff"/><ellipse cx="41" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><ellipse cx="79" cy="72" rx="5.5" ry="3.2" fill="#F49AB9" opacity=".75"/><path d="M53 75q7 6 14 0" fill="none" stroke="#2A2233" stroke-width="2.4" stroke-linecap="round"/><path d="M38 33l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFD86B"/></svg></div></div><form class="h-ask" id="mhAsk" autocomplete="off"><svg class="h-i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><input id="mhAskQ" placeholder="اسألي مايا أي شي عن دروسج…" enterkeyhint="send"><button type="submit">اسألي</button></form></div>
       <div class="h-next" id="mhNext"></div>
       <div class="h-stats">
         <div><small>دراسة اليوم</small><b id="mhMin">0</b></div>
