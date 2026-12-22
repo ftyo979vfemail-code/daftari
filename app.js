@@ -434,6 +434,21 @@ async function ocrBlobs(blobs,label){const s=await getSample();if(!s)throw{code:
     const res=await s(`These are ${part.length} scanned pages, in order. Transcribe ALL readable text of each page exactly (Arabic or English), keeping headings, lists, equations and labels; describe diagrams briefly in Arabic. Start each page with a line "=== صفحة N ===" where N is 1..${part.length}. Output only the transcription.`,{images:part,modelTier:'default'});
     const bits=(res.text||'').split(/===\s*صفحة\s*\d+\s*===/).map(t=>t.trim()).filter(Boolean);bits.forEach((t,k)=>out.push({p:i+k+1,text:t}))}
   return out}
+async function vLookup(x){
+  if(x.webNote)return true;if(x._lk)return x._lk;
+  x._lk=(async()=>{try{const s=await getSample();if(!s)return false;const lim=s.limits?await s.limits():{};if(lim.webSearch===false)return false;
+    const ttl=x.name&&x.name!=='فيديو يوتيوب'?x.name:'',ch=x.channel||'';
+    const res=await s(`A student added this YouTube video to her study sources.\nLink: https://www.youtube.com/watch?v=${x.vid}\n${ttl?'Title: '+ttl+'\n':''}${ch?'Channel: '+ch+'\n':''}\nSearch the web for this video (its title, channel, description, chapters, comments or any summary). If you cannot find the video itself, use the title and channel to identify the exact lesson or chapter it covers (for example, the matching lesson in the Iraqi curriculum) and describe what that lesson teaches.\nWrite in clear Modern Standard Arabic:\nالعنوان: <video title>\nالموضوع: <one line: what the video explains>\nthen the main ideas as bullet lines starting with "- ", key terms, and examples.\nIf you inferred the content from the title rather than the video itself, add a last line: (حسب عنوان الفيديو والمنهج)\nIf you truly have nothing, write exactly: لم أجد معلومات عن هذا الفيديو.`,{webSearch:true,modelTier:'default'});
+    const tx=(res&&res.text||'').trim();if(!tx||/لم أجد معلومات/.test(tx)||!SRC.sources.includes(x))return false;
+    const tl=(tx.match(/العنوان:\s*(.+)/)||[])[1];if(!ttl&&tl)x.name=tl.slice(0,60);
+    x.webNote=tx;x.links=(res.sources||[]).filter(z=>/^https:\/\//.test(z.url)).slice(0,6);srcSave();return true}catch(e){return false}finally{}})();
+  const ok=await x._lk;if(!ok)x._lk=null;return ok}
+async function needContent(){
+  if(allChunks().length)return true;
+  const vids=SRC.sources.filter(y=>y.on&&y.kind==='yt'&&y.vid&&!y.local);if(!vids.length)return false;
+  srcBusy=true;SRC.chat.push({r:'a',t:'لحظة… مايا تدوّر على معلومات هذا الفيديو 🔎',ex:[],tmp:1});chatRender();
+  try{await Promise.all(vids.map(vLookup))}finally{SRC.chat=SRC.chat.filter(m=>!m.tmp);srcBusy=false}
+  return allChunks().length>0}
 async function addYT(web){
   const u=$('ytU').value,id=ytId(u),m=$('srcMsg');
   m.style.color='';if(!id){const t0=String(u||'').trim();if(!t0){m.textContent='الصقي الرابط أولاً.';return}return addAnyLink(t0,($('ytN').value||'').trim(),($('ytT').value||'').trim())}
@@ -445,12 +460,7 @@ async function addYT(web){
   const ttl=oe&&oe.title?String(oe.title).slice(0,90):'',ch=oe&&oe.author_name?String(oe.author_name).slice(0,60):'';
   const x={name:name||ttl||'فيديو يوتيوب',kind:'yt',vid:id,channel:ch,pages:[{p:0,ph:1,text:'فيديو يوتيوب: '+(ttl||name)+(ch?' · '+ch:'')}]};
   addSource(x,true);srcPanel(`انضاف الفيديو ✓.`);vOpen(x,0);
-  try{const s=await getSample();if(!s)return;const lim=s.limits?await s.limits():{};if(!lim.webSearch)return;
-    const res=await s(`A student added this YouTube video to her study sources: https://www.youtube.com/watch?v=${id}${ttl?` titled "${ttl}"`:''}${ch?` from the channel "${ch}"`:''}. Search the web for this exact video (title, channel, description, chapters, and any published summary or transcript excerpts). Then write, in clear Modern Standard Arabic, a study summary of what the video teaches: first line "العنوان: <video title>", then the main ideas as bullet lines starting with "- ", key terms, and any examples. Only describe what your sources say about this video; if you cannot find it, write exactly: لم أجد معلومات عن هذا الفيديو.`,{webSearch:true,modelTier:'default'});
-    const tx=(res.text||'').trim();if(!tx||/لم أجد معلومات/.test(tx))return;
-    const tl=(tx.match(/العنوان:\s*(.+)/)||[])[1];if(!SRC.sources.includes(x))return;
-    if(!name&&tl)x.name=tl.slice(0,60);x.webNote=tx;x.links=(res.sources||[]).filter(z=>/^https:\/\//.test(z.url)).slice(0,6);srcSave();srcPanel(`مايا لگت معلومات عن «${x.name}» وضافتها.`);if(vCur===x)vOpen(x,0);autoBrief(x);
-  }catch(e){}
+  if(await vLookup(x)){srcPanel(`مايا لگت معلومات عن «${x.name}» وضافتها.`);if(vCur===x)vOpen(x,0);autoBrief(x)}
 }
 const VF={};let vCur=null;
 function vEnsure(){let b=$('vbox');if(b)return b;b=document.createElement('div');b.id='vbox';b.setAttribute('role','dialog');b.setAttribute('aria-label','مشغّل الفيديو');
@@ -734,14 +744,15 @@ function chatRender(){
 }
 $('askF').addEventListener('submit',async e=>{e.preventDefault();const q=($('askQ').value||'').trim();if(!q||srcBusy)return;
   if(!SRC.sources.some(x=>x.on)){srcPanel('ضيفي مصدر أو فعّلي واحد حتى تجاوب مايا منه.');return}
-  $('askQ').value='';const ex=pickEx(q);SRC.chat.push({r:'u',t:q});
-  if(!ex.length){SRC.chat.push({r:'a',t:'بعد ما عندي محتوى هذا المصدر حتى أجاوب منه. إذا فيديو: ارفعي ملف الفيديو أو تسجيل الشاشة، ومايا تكتب كلامه كلمة كلمة. وإذا موضوع: اضغطي «من الويب» ومايا تجيب مصادر عنه.',ex:[]});srcSave();chatRender();return}
+  $('askQ').value='';SRC.chat.push({r:'u',t:q});
+  await needContent();const ex=pickEx(q);
+  if(!ex.length){SRC.chat.push({r:'a',t:'ما لگيت معلومات كافية عن هذا الفيديو بالنت. حتى أشرحه بالضبط: ارفعي ملف الفيديو أو تسجيل الشاشة، ومايا تكتب كلامه كلمة كلمة 🎬',ex:[]});srcSave();chatRender();return}
   srcBusy=true;chatRender();
   const hist=SRC.chat.slice(-7,-1).map(m=>(m.r==='u'?'الطالبة: ':'مايا: ')+m.t.slice(0,600)).join('\n');
   try{const s=await getSample();if(!s)throw{code:'none'};
     const res=await s(`You are MAYA, a study assistant for a student. Answer the student's question using ONLY the numbered excerpts from her sources. Write clear, friendly Modern Standard Arabic. After each sentence that uses an excerpt, cite it like [3] or [3][5]. Use short paragraphs and bullet lines starting with "- " where useful. If the excerpts do not contain the answer, say so clearly and suggest what to look for; you may explain a term from general knowledge only if you mark it (من خارج المصادر).\n\nRecent conversation:\n${hist||'(none)'}\n\nExcerpts:\n${exText(ex)}\n\nQuestion: ${q}`,{modelTier:'default'});
     SRC.chat.push({r:'a',t:(res.text||'').trim(),ex})}
-  catch(err){SRC.chat.push({r:'a',t:err&&err.code==='none'?'المحادثة تشتغل بعد تسجيل الدخول.':err&&err.code==='rate_limited'?'وصلتي للحد المسموح هسه. جرّبي بعد شوية.':'ما گدرت أجاوب هسه. جرّبي مرة ثانية.',ex:[]})}
+  catch(err){SRC.chat.push({r:'a',t:err&&err.code==='none'?'المحادثة تشتغل بعد تسجيل الدخول.':err&&err.code==='rate_limited'?'وصلتي للحد المسموح هسه. جرّبي بعد شوية.':'النت ضعيف شوية، اسألي مرة ثانية 🌸',ex:[]})}
   finally{srcBusy=false;SRC.chat=SRC.chat.slice(-40);srcSave();chatRender()}});
 $('askQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('askF').requestSubmit()}});
 function studioBar(){
@@ -763,7 +774,7 @@ const SPEC={
 async function makeOut(kind){
   if(srcBusy)return;
   if(!SRC.sources.some(x=>x.on)){srcPanel('ضيفي مصدر أو فعّلي واحد أول.');return}
-  if(!allChunks().length){srcPanel('مصادرك بعدها بلا محتوى. للفيديو: ارفعي ملف الفيديو أو تسجيل الشاشة، أو الصقي نصّه. وبعدها الاستوديو يشتغل.');return}
+  if(!allChunks().length&&!(await needContent())){srcPanel('مصادرك بعدها بلا محتوى. للفيديو: ارفعي ملف الفيديو أو تسجيل الشاشة، أو الصقي نصّه. وبعدها الاستوديو يشتغل.');return}
   if(kind==='model'){const ex=spread2(9000);srcBusy=true;openSheet('مجسم 3D','<p>مايا تحدد موضوع مصادرك…</p>');
     try{const s=await getSample();if(!s)throw{code:'none'};const r=await s(`From these study excerpts, name the single main scientific topic that would make the best 3D educational model, in 1-4 Arabic words. Output only the topic.\n\n${exText(ex)}`,{modelTier:'default'});srcBusy=false;closeSheet();leaveSrc();search((r.text||'').trim().slice(0,60))}
     catch(e){srcBusy=false;openSheet('مجسم 3D','<p>ما گدرت أحدد الموضوع. جرّبي «حلّلي» بالأعلى واكتبي الموضوع.</p>')}return}
