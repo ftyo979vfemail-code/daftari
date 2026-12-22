@@ -327,7 +327,7 @@ button,input,textarea{font:inherit;color:inherit}
   const did=k=>{const d=load(),c=chat(d);if(!c.done.includes(k))c.done.push(k);save(d)};
   const setEx=(id,fb)=>{const d=load(),x=d.exams.find(y=>y.id===id);if(x){x.fb=Object.assign(x.fb||{at:Date.now()},fb);save(d)}};
 
-  function speak(t){if(!voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F«»]/gu,''));u.lang='ar-SA';const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang));if(v)u.voice=v;u.pitch=1.12;speechSynthesis.speak(u)}catch(e){}}
+  function speak(t){const fv=window.mayaVoice&&window.mayaVoice();if(!voice||!fv)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F«»]/gu,''));u.lang=fv.lang;u.voice=fv;u.pitch=1.12;speechSynthesis.speak(u)}catch(e){}}
   function say(key,text,btns){talkOn=key;const p=$('mhTip'),bx=$('mhTipB');p.innerHTML='';let i=0;
     text.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){p.appendChild(document.createTextNode(' '));return}const s=document.createElement('span');s.className='h-w';s.style.animationDelay=(i++*45)+'ms';s.textContent=w;p.appendChild(s)});
     const m=$('mhMas');m.classList.remove('h-talk');void m.offsetWidth;m.classList.add('h-talk');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('h-talk'),i*45+500);
@@ -387,8 +387,8 @@ button,input,textarea{font:inherit;color:inherit}
   function hello(){const d=load(),g=d.seen?dDiff(Date.now(),d.seen):-1,first=!d.seen,today=g===0;d.seen=Date.now();save(d);greeted=true;const nm=name(),h=new Date().getHours(),t=h<5?'مساء الخير':h<12?'صباح الخير':h<17?'هلا بيج':'مساء النور',w=nm?' '+nm:'';
     say('hi',first?`هلا${w}! أني مايا، أدرس وياج وأذكّرج بمحاضراتج وامتحاناتج.`:today?`هلا رجعتي${w} 🌸 نكمّل؟`:`${t}${w} 🌸 ${g===1?'نوّرتي، يوم ثاني سوا.':'نوّرتي! آخر مرة كانت قبل '+nDays(g)+'.'}`,[['هلا مايا 👋',()=>talk(),1]]);
     clearTimeout(hello._t);hello._t=setTimeout(()=>{if(talkOn==='hi'&&vis)talk()},4200)}
-  function voiceUI(){const b=$('mhVoice');b.setAttribute('aria-pressed',voice);b.textContent=voice?'🔊 الصوت شغّال':'🔈 شغّلي صوتي'}
-  if('speechSynthesis' in window){voiceUI();$('mhVoice').onclick=()=>{voice=!voice;try{localStorage.setItem('maya:voice',voice?'1':'0')}catch(e){}voiceUI();if(voice)speak($('mhTip').textContent);else speechSynthesis.cancel()}}else $('mhVoice').hidden=true;
+  function voiceUI(){const b=$('mhVoice');b.hidden=!(window.mayaVoice&&window.mayaVoice());b.setAttribute('aria-pressed',voice);b.textContent=voice?'🔊 الصوت شغّال':'🔈 شغّلي صوتي'}
+  if('speechSynthesis' in window){voiceUI();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',voiceUI);$('mhVoice').onclick=()=>{voice=!voice;try{localStorage.setItem('maya:voice',voice?'1':'0')}catch(e){}voiceUI();if(voice)speak($('mhTip').textContent);else speechSynthesis.cancel()}}else $('mhVoice').hidden=true;
   $('mhMas').onclick=()=>talk();
   function rStats(){const d=load();const m=d.mins[dkey()]||0;$('mhMin').textContent=m<60?m+' د':(m/60).toFixed(1)+' س';$('mhStreak').textContent=(d.streak.n||1)+' '+((d.streak.n||1)>2&&(d.streak.n||1)<11?'أيام':'يوم');
     const S=J('maya3d:src'),src=(S&&S.sources)||[];$('mhSrc').textContent=src.length;const T=d.tasks[dkey()]||[];$('mhTk').textContent=T.length?T.filter(t=>t.d).length+'/'+T.length:'0';const sn=d.streak.n||1;$('mhStrT').textContent='السلسلة: '+sn+' '+(sn>2&&sn<11?'أيام':'يوم');$('mhBars').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<Math.min(7,sn)?'h-on':'')+'"></i>').join('');$('mhStrS').textContent=sn>=7?'ممتازة! كمّلي هالسلسلة 💪':'كمّلي كل يوم حتى توصلين '+(sn<7?7:sn+1)+' أيام';
@@ -422,7 +422,7 @@ button,input,textarea{font:inherit;color:inherit}
   setInterval(()=>{if(document.visibilityState!=='visible'||!window.__mayaIn)return;const d=load(),k=dkey();d.mins[k]=(d.mins[k]||0)+1;const ks=Object.keys(d.mins).sort();while(ks.length>30)delete d.mins[ks.shift()];save(d);if(vis)rStats()},60000);
   let clk=null;
   function show(on){vis=on;$('mhome').style.display=on?'block':'none';$('mhNav').style.display=on?'flex':'none';$('mhomeB').style.display=on?'none':'flex';
-    if(on){window.__mayaIn=true;theme();streak();selDay=0;render();if(greeted)talk();else hello();tick();clearInterval(clk);clk=setInterval(tick,1000);document.querySelector('#mhome main').scrollTop=0}else{clearInterval(clk);close();if('speechSynthesis' in window&&voice)speechSynthesis.cancel()}}
+    if(on){window.__mayaIn=true;theme();voiceUI();streak();selDay=0;render();if(greeted)talk();else hello();tick();clearInterval(clk);clk=setInterval(tick,1000);document.querySelector('#mhome main').scrollTop=0}else{clearInterval(clk);close();if('speechSynthesis' in window&&voice)speechSynthesis.cancel()}}
   window.mayaHome=show;
 })();
 </script>
@@ -794,7 +794,7 @@ html{scroll-padding-top:calc(var(--hh,120px) + 8px)}
 @media(max-width:900px){.studio .nsrc{display:flex}.srcw .chat{min-height:0}}
 </style>
 <script src="supabase.js"></script>
-<script src="platform.js?v=8"></script>
+<script src="platform.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">await window.mayaReady;await import('./app.js?v=19');</script>

@@ -79,13 +79,18 @@
   sample.limits = async () => ({ images: true, webSearch: true });
   sample.json = async (input, opts) => { const r = await sample(input, opts); const t = r.text; try { return JSON.parse(t); } catch (e) { return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } };
 
+  /* MAYA is a girl: only Arabic voices known to be female may speak for her. No match = she stays silent. */
+  const FEMALE = /laila|layla|mariam|maryam|hoda|zariyah|salma|rana|fatima|amina|sana|noura|iman|mouna|aysha|amal|amany|reem|female/i;
+  window.mayaVoice = () => ('speechSynthesis' in window ? speechSynthesis.getVoices().find((v) => /^ar/i.test(v.lang) && FEMALE.test(v.name)) : null) || null;
+
   /* ---------- voice (two voices for the dialogue) ---------- */
   function makeTTS() {
     if (!('speechSynthesis' in window)) return null;
     let lineCb = null, stopped = false;
     const pick = () => {
       const vs = speechSynthesis.getVoices().filter((v) => /^ar/i.test(v.lang));
-      return { a: vs[0] || null, b: vs[1] || vs[0] || null };
+      const f = window.mayaVoice();
+      return { a: f || vs[0] || null, b: vs.find((v) => v !== f) || f || null };
     };
     return {
       onLine(cb) { lineCb = cb; },
